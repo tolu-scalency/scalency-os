@@ -1,0 +1,74 @@
+// A workspace's own look: logo, colour, sidebar style and font. Blank means Scalency's.
+
+export type FontKey = "geist" | "inter" | "poppins" | "montserrat" | "dm_sans" | "manrope" | "nunito" | "lato";
+export type SidebarStyle = "colour" | "dark";
+export type Branding = { logo: string | null; color: string | null; sidebar: SidebarStyle; font: FontKey };
+
+export const DEFAULT_COLOR = "#0a5fe3";
+
+export const FONTS: { id: FontKey; label: string }[] = [
+  { id: "geist", label: "Geist (Scalency)" },
+  { id: "inter", label: "Inter" },
+  { id: "poppins", label: "Poppins" },
+  { id: "montserrat", label: "Montserrat" },
+  { id: "dm_sans", label: "DM Sans" },
+  { id: "manrope", label: "Manrope" },
+  { id: "nunito", label: "Nunito" },
+  { id: "lato", label: "Lato" },
+];
+
+/** Ready-made colours; any other colour can be picked too. */
+export const PRESETS: { color: string; label: string }[] = [
+  { color: "#0a5fe3", label: "Scalency blue" },
+  { color: "#0b2447", label: "Navy" },
+  { color: "#0f766e", label: "Teal" },
+  { color: "#15803d", label: "Green" },
+  { color: "#6d28d9", label: "Purple" },
+  { color: "#be185d", label: "Pink" },
+  { color: "#dc2626", label: "Red" },
+  { color: "#ea580c", label: "Orange" },
+  { color: "#111827", label: "Black" },
+];
+
+const HEX = /^#[0-9a-f]{6}$/i;
+
+export function cleanBranding(raw: unknown): Branding {
+  const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const logo = typeof o.logo === "string" && /^https:\/\/\S{1,500}$/.test(o.logo) ? o.logo : null;
+  const color = typeof o.color === "string" && HEX.test(o.color) ? o.color.toLowerCase() : null;
+  return {
+    logo,
+    color: color === DEFAULT_COLOR ? null : color,
+    sidebar: o.sidebar === "dark" ? "dark" : "colour",
+    font: FONTS.some((f) => f.id === o.font) ? (o.font as FontKey) : "geist",
+  };
+}
+
+/** Mixes a colour towards black (amount below 0) or white (above 0). */
+function shade(hex: string, amount: number) {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => Math.round(amount < 0 ? c * (1 + amount) : c + (255 - c) * amount));
+  return `#${ch.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** CSS variables for the app: the brand colour, its darker shade, the sidebar and the font. */
+export function brandStyle(b: Branding): Record<string, string> {
+  const c = b.color ?? DEFAULT_COLOR;
+  const style: Record<string, string> = {};
+  if (b.color) {
+    style["--color-brand"] = c;
+    style["--color-brand-dark"] = shade(c, -0.2);
+    style["--color-chip"] = shade(c, 0.88);
+  }
+  if (b.sidebar === "dark") {
+    style["--sidebar-from"] = "#0b0f19";
+    style["--sidebar-to"] = "#111827";
+    style["--sidebar-glow"] = "transparent";
+  } else if (b.color) {
+    style["--sidebar-from"] = shade(c, -0.35);
+    style["--sidebar-to"] = c;
+    style["--sidebar-glow"] = `${shade(c, 0.5)}38`;
+  }
+  if (b.font !== "geist") style["--font-sans"] = `var(--font-${b.font.replace("_", "-")}), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+  return style;
+}
