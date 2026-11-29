@@ -1,5 +1,6 @@
 "use server";
 
+import { cleanBranding } from "@/lib/branding";
 import { cleanOptions, isFieldType, OPTION_TYPES } from "@/lib/field-types";
 import { refresh } from "next/cache";
 import { headers } from "next/headers";
@@ -370,4 +371,19 @@ export async function deleteCustomValue(_prev: ActionResult, fd: FormData): Prom
   await supabase.from("custom_values").delete().eq("key", key).eq("account_id", ws.account.id);
   refresh();
   return {};
+}
+
+/** Saves the workspace's own look: logo, colour, sidebar style and font. */
+export async function saveBranding(raw: unknown): Promise<ActionResult> {
+  const ws = await getWorkspace();
+  if (!canManage(ws)) return { error: NO_ACCESS };
+  const b = cleanBranding(raw);
+  // Only logos uploaded to this project's own storage.
+  const base = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/+$/, "");
+  if (b.logo && (!base || !b.logo.startsWith(`${base}/storage/v1/object/public/page-media/${ws.account.id}/`))) b.logo = null;
+  const supabase = await createClient();
+  const { error } = await supabase.from("accounts").update({ branding: b }).eq("id", ws.account.id);
+  if (error) return { error: "We couldn't save the branding." };
+  refresh();
+  return { ok: "Branding saved." };
 }

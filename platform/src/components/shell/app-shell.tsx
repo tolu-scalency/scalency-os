@@ -48,6 +48,8 @@ export type ShellUser = {
   canCreateWorkspace: boolean;
   /** What this person may use here; the menu only shows those parts. */
   permissions: string[];
+  /** The workspace's own logo, shown in the sidebar instead of its name. */
+  logo?: string | null;
   /** Set while the workspace is in test mode: where lead messages go instead. */
   testMode?: { email: string | null; phone: string | null } | null;
 };
@@ -209,7 +211,10 @@ function Sidebar({ pathname, user, collapsed, onToggle, mobile = false }: { path
       <SidebarGlow />
       <div className={`flex flex-none items-center px-4 pb-4 pt-4 ${collapsed ? "flex-col gap-3" : "justify-between"}`}>
         <Link href="/dashboard" className={`flex min-w-0 items-center ${collapsed ? "" : "flex-1 pr-2"}`} aria-label={`${user.workspace} home`} title={user.workspace}>
-          {collapsed ? (
+          {user.logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={user.logo} alt={user.workspace} className={`object-contain object-left ${collapsed ? "h-8 w-8" : "h-9 max-w-[180px]"}`} />
+          ) : collapsed ? (
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-[15px] font-bold">{user.workspace.charAt(0).toUpperCase()}</span>
           ) : (
             <span className="truncate text-[17px] font-bold tracking-tight">{user.workspace}</span>
@@ -582,7 +587,7 @@ function SidebarGlow() {
       className="pointer-events-none absolute inset-0 -z-10"
       style={{
         background:
-          "radial-gradient(340px circle at var(--gx, 30%) var(--gy, 15%), rgba(85, 227, 236, 0.38), transparent 65%), radial-gradient(420px circle at calc(100% - var(--gx, 30%)) calc(100% - var(--gy, 15%)), rgba(124, 92, 255, 0.22), transparent 70%)",
+          "radial-gradient(340px circle at var(--gx, 30%) var(--gy, 15%), var(--sidebar-glow, rgba(85, 227, 236, 0.38)), transparent 65%), radial-gradient(420px circle at calc(100% - var(--gx, 30%)) calc(100% - var(--gy, 15%)), var(--sidebar-glow2, rgba(124, 92, 255, 0.22)), transparent 70%)",
       }}
     />
   );

@@ -1,0 +1,39 @@
+import { randomUUID } from "node:crypto";
+import { adminClient } from "@/lib/admin";
+import { can, getWorkspace } from "@/lib/data";
+import { signInComplete } from "@/lib/login-code-server";
+
+// Uploads a workspace's logo. People who can change settings only.
+// PNG, JPG or WebP up to 2 MB, checked by the file's first bytes, not just its name.
+
+const MAX = 2 * 1024 * 1024;
+
+function kind(b: Uint8Array): { ext: string; type: string } | null {
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { ext: "jpg", type: "image/jpeg" };
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return { ext: "png", type: "image/png" };
+  if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return { ext: "webp", type: "image/webp" };
+  return null;
+}
+
+export async function POST(req: Request) {
+  if (!(await signInComplete())) return Response.json({ error: "Enter the code we emailed you first." }, { status: 401 });
+  const ws = await getWorkspace().catch(() => null);
+  if (!ws) return Response.json({ error: "Please sign in again." }, { status: 401 });
+  if (!can(ws, "settings.manage")) return Response.json({ error: "You don't have access to change the branding." }, { status: 403 });
+  const admin = adminClient();
+  if (!admin) return Response.json({ error: "Uploads aren't set up yet (SUPABASE_SECRET_KEY in Netlify)." }, { status: 500 });
+
+  const fd = await req.formData().catch(() => null);
+  const file = fd?.get("file");
+  if (!(file instanceof File)) return Response.json({ error: "Choose a logo to upload." }, { status: 400 });
+  if (file.size > MAX) return Response.json({ error: "That logo is over 2 MB. Try a smaller one." }, { status: 413 });
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const k = kind(bytes);
+  if (!k) return Response.json({ error: "Use a PNG, JPG or WebP logo." }, { status: 415 });
+
+  const path = `${ws.account.id}/brand/${randomUUID()}.${k.ext}`;
+  const { error } = await admin.storage.from("page-media").upload(path, bytes, { contentType: k.type, cacheControl: "31536000", upsert: false });
+  if (error) return Response.json({ error: "The upload failed. Please try again." }, { status: 500 });
+  const { data } = admin.storage.from("page-media").getPublicUrl(path);
+  return Response.json({ url: data.publicUrl });
+}

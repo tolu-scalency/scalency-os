@@ -1,3 +1,4 @@
+import { cleanBranding, type Branding } from "@/lib/branding";
 import "server-only";
 import { permissionsFor, type Permission } from "@/lib/permissions";
 import { cache } from "react";
@@ -17,7 +18,7 @@ export type Workspace = {
   userEmail: string;
   fullName: string | null;
   firstName: string;
-  account: { id: string; name: string; testMode: boolean; role: Role; roleName: string; permissions: Permission[] };
+  account: { id: string; name: string; testMode: boolean; role: Role; roleName: string; permissions: Permission[]; branding: Branding };
   workspaces: WorkspaceSummary[];
 };
 
@@ -116,7 +117,7 @@ export const getWorkspace = cache(async (): Promise<Workspace> => {
   const [memberships, profile, jar] = await Promise.all([
     supabase
       .from("account_members")
-      .select("role, permissions, created_at, accounts(id, name, test_mode), account_roles(name, permissions)")
+      .select("role, permissions, created_at, accounts(id, name, test_mode, branding), account_roles(name, permissions)")
       .eq("user_id", userId)
       .order("created_at", { ascending: true }),
     supabase.from("profiles").select("full_name").eq("user_id", userId).maybeSingle(),
@@ -126,12 +127,12 @@ export const getWorkspace = cache(async (): Promise<Workspace> => {
   const rows = (memberships.data ?? [])
     .map((m) => ({
       role: m.role as Role,
-      acc: m.accounts as unknown as { id: string; name: string; test_mode: boolean } | null,
+      acc: m.accounts as unknown as { id: string; name: string; test_mode: boolean; branding?: unknown } | null,
       custom: m.account_roles as unknown as { name: string; permissions: string[] } | null,
       own: (m.permissions as string[] | null) ?? null,
     }))
     .filter(
-      (m): m is { role: Role; acc: { id: string; name: string; test_mode: boolean }; custom: { name: string; permissions: string[] } | null; own: string[] | null } => Boolean(m.acc),
+      (m): m is { role: Role; acc: { id: string; name: string; test_mode: boolean; branding?: unknown }; custom: { name: string; permissions: string[] } | null; own: string[] | null } => Boolean(m.acc),
     );
   if (!rows.length) redirect("/welcome");
 
@@ -150,6 +151,7 @@ export const getWorkspace = cache(async (): Promise<Workspace> => {
       id: current.acc.id,
       name: current.acc.name,
       testMode: current.acc.test_mode,
+      branding: cleanBranding(current.acc.branding),
       role: current.role,
       roleName: current.role === "owner" ? "Owner" : current.role === "admin" ? "Admin" : current.own ? "Custom access" : (current.custom?.name ?? "Team member"),
       permissions: permissionsFor(current.role, current.custom?.permissions, current.own),

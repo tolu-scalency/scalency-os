@@ -5,7 +5,7 @@
   cyan #55E3EC -> sky #29B0F8 -> blue #0A5FE3, with navy #0B2447 for text.
   The app is calm and light: a soft grey canvas, white panels and a Scalency-blue sidebar.
 */
-@theme inline {
+@theme {
   --color-white: #ffffff;
   --color-turquoise: #55e3ec;
   --color-sky: #29b0f8;
@@ -98,8 +98,8 @@ body {
 /* The sidebar: Scalency blue, deeper at the top, with a soft cyan glow. */
 @utility sidebar-blue {
   background:
-    radial-gradient(120% 60% at 0% 0%, rgba(85, 227, 236, 0.22), transparent 60%),
-    linear-gradient(180deg, #0a3fa6 0%, #0a52cf 55%, #0a5fe3 100%);
+    radial-gradient(120% 60% at 0% 0%, var(--sidebar-glow, rgba(85, 227, 236, 0.22)), transparent 60%),
+    linear-gradient(180deg, var(--sidebar-from, #0a3fa6) 0%, var(--sidebar-to, #0a5fe3) 100%);
 }
 
 /* Primary button: the logo gradient, with a gentle lift on hover. */
