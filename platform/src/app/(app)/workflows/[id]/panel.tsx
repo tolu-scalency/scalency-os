@@ -93,7 +93,7 @@ export function FloatingPanel({ title, subtitle, icon, tone, onClose, children, 
       />
       <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} className="flex cursor-grab touch-none select-none items-center gap-3 border-b border-line bg-surface/70 px-3.5 py-3 active:cursor-grabbing">
         <Icon name="grip" size={14} className="text-faint" />
-        <span className={`inline-flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-gradient-to-br text-white ${tone ?? "from-[#55e3ec] to-[#0a5fe3]"}`}>{icon}</span>
+        <span className={`inline-flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-gradient-to-br text-white ${tone ?? "from-[var(--color-brand-3)] to-[var(--color-brand)]"}`}>{icon}</span>
         <div className="min-w-0 flex-1">
           <div className="truncate text-[14px] font-semibold">{title}</div>
           {subtitle && <div className="truncate text-[12px] text-muted">{subtitle}</div>}

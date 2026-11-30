@@ -16,7 +16,7 @@ export type Option = { id: string; name: string };
 export type Kind = { type: StepType; label: string; icon: IconName; tone: string; group: string };
 export const kinds: Kind[] = [
   { type: "sms", label: "Send a text", icon: "phone", tone: "from-[#6ee7b7] to-[#059669]", group: "Messages" },
-  { type: "email", label: "Send an email", icon: "mail", tone: "from-[#55e3ec] to-[#0a5fe3]", group: "Messages" },
+  { type: "email", label: "Send an email", icon: "mail", tone: "from-[var(--color-brand-3)] to-[var(--color-brand)]", group: "Messages" },
   { type: "notify_team", label: "Alert the team", icon: "hash", tone: "from-[#fdba74] to-[#ea580c]", group: "Messages" },
   { type: "email_team", label: "Email the team", icon: "mail", tone: "from-[#fdba74] to-[#ea580c]", group: "Messages" },
   { type: "wait", label: "Wait", icon: "clock", tone: "from-[#cbd5e1] to-[#64748b]", group: "Timing" },
@@ -148,7 +148,7 @@ export function StepFields({
             aria-label="Time"
           />
           <label className="flex items-center gap-2">
-            <input type="checkbox" checked={step.weekdays_only} onChange={(e) => onChange({ weekdays_only: e.target.checked })} className="h-4 w-4 accent-[#0a5fe3]" />
+            <input type="checkbox" checked={step.weekdays_only} onChange={(e) => onChange({ weekdays_only: e.target.checked })} className="h-4 w-4 accent-[var(--color-brand)]" />
             Monday to Friday only
           </label>
         </div>

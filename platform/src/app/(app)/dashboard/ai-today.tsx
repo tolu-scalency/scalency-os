@@ -23,7 +23,7 @@ export async function AiToday({ accountId }: { accountId: string }) {
   ]);
   if (!setters) {
     return (
-      <Link href="/agents" className="group relative flex w-full basis-full items-center gap-4 overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#0a3fa6,#0a5fe3_60%,#29b0f8)] p-5 text-white shadow-[var(--shadow-card)] sm:p-6">
+      <Link href="/agents" className="group relative flex w-full basis-full items-center gap-4 overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,var(--color-brand-dark),var(--color-brand)_60%,var(--color-brand-2))] p-5 text-white shadow-[var(--shadow-card)] sm:p-6">
         <span className="flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-white text-brand">
           <Icon name="spark" size={22} />
         </span>
@@ -53,10 +53,10 @@ export async function AiToday({ accountId }: { accountId: string }) {
     ["First reply, typical", secs(median), "/ai-results", "clock", "Speed to lead"],
   ];
   return (
-    <section className="relative w-full basis-full overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#0a3fa6,#0a5fe3_60%,#29b0f8)] p-4 text-white shadow-[var(--shadow-card)] sm:p-5">
-      <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(85,227,236,0.45),transparent)]" />
+    <section className="relative w-full basis-full overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,var(--color-brand-dark),var(--color-brand)_60%,var(--color-brand-2))] p-4 text-white shadow-[var(--shadow-card)] sm:p-5">
+      <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-brand-3)_45%,transparent),transparent)]" />
       <div className="relative mb-3 flex items-center gap-2 px-1">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#55e3ec]" />
+        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--color-brand-3)]" />
         <span className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/80">Your AI front desk</span>
         <Link href="/command-centre" className="ml-auto text-[12.5px] font-semibold text-white hover:underline">
           Command centre

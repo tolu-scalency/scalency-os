@@ -695,7 +695,7 @@ function WhereTab({ setter, ro, pages }: { setter: Setter; ro: boolean; pages: B
       type="button"
       disabled={ro}
       onClick={() => setEngine(k)}
-      className={`flex flex-1 flex-col gap-1 rounded-xl p-4 text-left ring-1 transition-colors ${engine === k ? "bg-[#0a5fe3]/5 ring-2 ring-[#0a5fe3]" : "bg-white ring-line hover:ring-[#0a5fe3]/40"}`}
+      className={`flex flex-1 flex-col gap-1 rounded-xl p-4 text-left ring-1 transition-colors ${engine === k ? "bg-[var(--color-brand)]/5 ring-2 ring-[var(--color-brand)]" : "bg-white ring-line hover:ring-[var(--color-brand)]/40"}`}
     >
       <span className="text-[14px] font-semibold text-navy">{title}</span>
       <span className="text-[12.5px] text-muted">{text}</span>

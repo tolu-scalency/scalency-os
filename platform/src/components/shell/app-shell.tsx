@@ -249,7 +249,7 @@ function Sidebar({ pathname, user, collapsed, onToggle, mobile = false }: { path
           {!collapsed && (
             <span aria-hidden className="ml-auto grid grid-cols-6 gap-[3px] opacity-70">
               {Array.from({ length: 18 }).map((_, i) => (
-                <span key={i} className="h-[3px] w-[3px] rounded-full" style={{ background: (i * 7) % 5 < 2 ? "#55e3ec" : "rgba(255,255,255,0.25)" }} />
+                <span key={i} className="h-[3px] w-[3px] rounded-full" style={{ background: (i * 7) % 5 < 2 ? "var(--color-brand-3)" : "rgba(255,255,255,0.25)" }} />
               ))}
             </span>
           )}
@@ -342,7 +342,7 @@ function TopBar({ user, onMenu, onCommand }: { user: ShellUser; onMenu: () => vo
         <button
           type="button"
           onClick={onCommand}
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-[linear-gradient(135deg,#eef2ff,#e7f1fe)] px-3 text-[13.5px] font-semibold text-[#3b3fd8] ring-1 ring-[#c7d2fe] transition hover:ring-[#a5b4fc]"
+          className="inline-flex h-10 items-center gap-2 rounded-xl bg-[linear-gradient(135deg,#eef2ff,var(--color-chip))] px-3 text-[13.5px] font-semibold text-[#3b3fd8] ring-1 ring-[#c7d2fe] transition hover:ring-[#a5b4fc]"
         >
           <Icon name="spark" size={16} />
           <span className="hidden sm:inline">Ask AI</span>
@@ -400,7 +400,7 @@ function TopBar({ user, onMenu, onCommand }: { user: ShellUser; onMenu: () => vo
             aria-label="Your account"
             className="inline-flex h-10 items-center gap-2 rounded-xl px-1.5 transition-colors hover:bg-surface"
           >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[linear-gradient(135deg,#55e3ec,#0a5fe3)] text-[12px] font-semibold text-white">{user.initials}</span>
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--color-brand-3),var(--color-brand))] text-[12px] font-semibold text-white">{user.initials}</span>
             <Icon name="chevronDown" size={15} className="hidden text-faint sm:block" />
           </button>
           {open === "account" && (
@@ -483,7 +483,7 @@ function WorkspaceSwitcher({ user, collapsed }: { user: ShellUser; collapsed: bo
                   <form action={switchWorkspace}>
                     <input type="hidden" name="id" value={w.id} />
                     <button type="submit" className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13.5px] hover:bg-surface ${w.id === user.workspaceId ? "bg-chip" : ""}`}>
-                      <span className="inline-flex h-7 w-7 flex-none items-center justify-center rounded-lg bg-[linear-gradient(135deg,#55e3ec,#0a5fe3)] text-[12px] font-bold text-white">{w.name.charAt(0).toUpperCase()}</span>
+                      <span className="inline-flex h-7 w-7 flex-none items-center justify-center rounded-lg bg-[linear-gradient(135deg,var(--color-brand-3),var(--color-brand))] text-[12px] font-bold text-white">{w.name.charAt(0).toUpperCase()}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">{w.name}</span>
                         <span className="block text-[11.5px] capitalize text-muted">{w.role}</span>
@@ -587,7 +587,7 @@ function SidebarGlow() {
       className="pointer-events-none absolute inset-0 -z-10"
       style={{
         background:
-          "radial-gradient(340px circle at var(--gx, 30%) var(--gy, 15%), var(--sidebar-glow, rgba(85, 227, 236, 0.38)), transparent 65%), radial-gradient(420px circle at calc(100% - var(--gx, 30%)) calc(100% - var(--gy, 15%)), var(--sidebar-glow2, rgba(124, 92, 255, 0.22)), transparent 70%)",
+          "radial-gradient(340px circle at var(--gx, 30%) var(--gy, 15%), var(--sidebar-glow, color-mix(in srgb, var(--color-brand-3) 38%, transparent)), transparent 65%), radial-gradient(420px circle at calc(100% - var(--gx, 30%)) calc(100% - var(--gy, 15%)), var(--sidebar-glow2, rgba(124, 92, 255, 0.22)), transparent 70%)",
       }}
     />
   );

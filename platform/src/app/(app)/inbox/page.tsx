@@ -85,7 +85,7 @@ export default async function InboxPage(props: PageProps<"/inbox">) {
             <ul className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 py-4 sm:px-5 sm:py-5">
               {messages.map((m) => (
                 <li key={m.id} className={`flex ${m.direction === "outbound" ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[88%] rounded-xl sm:max-w-[560px] px-4 py-3 shadow-sm ${m.direction === "outbound" ? "rounded-br-md bg-[linear-gradient(135deg,#1a86ee,#0a5fe3)] text-white" : "rounded-bl-md border border-line bg-white"}`}>
+                  <div className={`max-w-[88%] rounded-xl sm:max-w-[560px] px-4 py-3 shadow-sm ${m.direction === "outbound" ? "rounded-br-md bg-[linear-gradient(135deg,#1a86ee,var(--color-brand))] text-white" : "rounded-bl-md border border-line bg-white"}`}>
                     {m.subject && <div className="mb-1 text-[13px] font-semibold">{m.subject}</div>}
                     <p className="whitespace-pre-wrap text-[14px] leading-relaxed">{m.body}</p>
                     <div className={`mt-2 flex items-center gap-1.5 text-[11px] ${m.direction === "outbound" ? "text-white/75" : "text-faint"}`}>

@@ -82,7 +82,7 @@ async function Home() {
           <div key={r.label} className="grid grid-cols-[minmax(90px,160px)_1fr_auto] items-center gap-3 text-[13.5px]">
             <span className="truncate">{r.label}</span>
             <div className="h-2 overflow-hidden rounded-full bg-surface">
-              <div className="h-full rounded-full bg-[linear-gradient(90deg,#0a5fe3,#29b0f8,#55e3ec)]" style={{ width: `${Math.max(r.value ? 6 : 0, (r.value / max) * 100)}%` }} />
+              <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--color-brand),var(--color-brand-2),var(--color-brand-3))]" style={{ width: `${Math.max(r.value ? 6 : 0, (r.value / max) * 100)}%` }} />
             </div>
             <span className="text-right font-semibold tabular-nums">{r.note ?? r.value}</span>
           </div>
@@ -110,7 +110,7 @@ async function Home() {
                 <p className="text-[13px] text-muted">{doneCount} of {steps.length} done</p>
               </div>
               <div className="h-2 w-40 overflow-hidden rounded-full bg-surface">
-                <div className="h-full rounded-full bg-[linear-gradient(90deg,#55e3ec,#0a5fe3)] transition-all" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
+                <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--color-brand-3),var(--color-brand))] transition-all" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
               </div>
             </div>
             <div className="grid sm:grid-cols-3">
@@ -168,7 +168,7 @@ async function Home() {
             {days.map((r) => (
               <div key={r.day} className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1" title={`${r.day}: ${r.count}`}>
                 <span className="text-[10.5px] font-semibold tabular-nums text-muted opacity-0 transition-opacity group-hover:opacity-100">{r.count}</span>
-                <div className="w-full rounded-t-md bg-[linear-gradient(180deg,#29b0f8,#0a5fe3)]" style={{ height: `${Math.max(r.count ? 6 : 2, (r.count / max) * 100)}%`, opacity: r.count ? 1 : 0.25 }} />
+                <div className="w-full rounded-t-md bg-[linear-gradient(180deg,var(--color-brand-2),var(--color-brand))]" style={{ height: `${Math.max(r.count ? 6 : 2, (r.count / max) * 100)}%`, opacity: r.count ? 1 : 0.25 }} />
                 <span className="text-[10px] text-faint">{Number(r.day.slice(8))}</span>
               </div>
             ))}
@@ -200,8 +200,8 @@ async function Home() {
         ));
       case "shortcuts":
         return (
-          <section className="relative overflow-hidden rounded-xl bg-[linear-gradient(135deg,#0a3fa6,#0a5fe3_60%,#29b0f8)] p-5 text-white shadow-[var(--shadow-card)] sm:p-6">
-            <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[radial-gradient(closest-side,rgba(85,227,236,0.45),transparent)]" />
+          <section className="relative overflow-hidden rounded-xl bg-[linear-gradient(135deg,var(--color-brand-dark),var(--color-brand)_60%,var(--color-brand-2))] p-5 text-white shadow-[var(--shadow-card)] sm:p-6">
+            <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-brand-3)_45%,transparent),transparent)]" />
             <h2 className="relative text-[16px] font-semibold">Shortcuts</h2>
             <div className="relative mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
               {[

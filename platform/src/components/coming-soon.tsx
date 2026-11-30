@@ -20,8 +20,8 @@ export function ComingSoonView({ f, bare = false }: { f: Feature; bare?: boolean
   return (
     <Wrap>
       <section className="card relative overflow-hidden">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(85,227,236,0.35),transparent)]" />
-        <div className="pointer-events-none absolute -bottom-28 right-40 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(10,95,227,0.14),transparent)]" />
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-brand-3)_35%,transparent),transparent)]" />
+        <div className="pointer-events-none absolute -bottom-28 right-40 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-brand)_14%,transparent),transparent)]" />
         <div className="relative grid gap-8 p-6 sm:p-10 lg:grid-cols-[1.1fr_1fr] lg:items-center">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-chip px-3 py-1 text-[12px] font-semibold text-brand">
@@ -72,7 +72,7 @@ function Preview({ icon }: { icon: Parameters<typeof Icon>[0]["name"] }) {
         <div className="flex flex-col gap-2.5">
           {[78, 62, 88, 54].map((w, i) => (
             <div key={i} className="flex items-center gap-3 rounded-xl bg-surface p-3">
-              <span className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-white ${i === 0 ? "bg-[linear-gradient(135deg,#55e3ec,#0a5fe3)]" : "bg-line-strong"}`}>
+              <span className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-white ${i === 0 ? "bg-[linear-gradient(135deg,var(--color-brand-3),var(--color-brand))]" : "bg-line-strong"}`}>
                 {i === 0 && <Icon name={icon} size={15} />}
               </span>
               <span className="flex flex-1 flex-col gap-1.5">

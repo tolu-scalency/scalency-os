@@ -73,7 +73,7 @@ export function CommandBar({ open, onClose, permissions = [] }: { open: boolean;
       run: () => go(`/contacts/${shortId(p.id)}`),
       node: (
         <>
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[linear-gradient(135deg,#55e3ec,#0a5fe3)] text-[11px] font-semibold text-white">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--color-brand-3),var(--color-brand))] text-[11px] font-semibold text-white">
             {p.name.split(" ").map((x) => x[0]).slice(0, 2).join("")}
           </span>
           <span className="min-w-0 flex-1">

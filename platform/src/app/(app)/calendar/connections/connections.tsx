@@ -22,7 +22,7 @@ export type ConnView = {
 const LOOK = {
   google: { name: "Google Calendar", sub: "with Google Meet", mark: "G", bg: "linear-gradient(135deg,#4285F4,#34A853)", text: "Blocks your busy times and adds every booking to your Google Calendar with a Meet link." },
   microsoft: { name: "Outlook and Microsoft 365", sub: "with Microsoft Teams", mark: "O", bg: "linear-gradient(135deg,#0A66C2,#28A8EA)", text: "Blocks your busy times and adds every booking to Outlook. Work accounts get a Teams link." },
-  calendly: { name: "Calendly", sub: "bookings come into Scalency", mark: "C", bg: "linear-gradient(135deg,#006BFF,#64E7EF)", text: "Your Calendly bookings appear in this calendar, block those times, create contacts and start workflows." },
+  calendly: { name: "Calendly", sub: "bookings come into Scalency", mark: "C", bg: "linear-gradient(135deg,#006BFF,var(--color-brand-3))", text: "Your Calendly bookings appear in this calendar, block those times, create contacts and start workflows." },
 } as const;
 
 function said(r: { error?: string; ok?: string }) {
@@ -137,8 +137,8 @@ function ConnRow({ c, pending, start }: { c: ConnView; pending: boolean; start: 
       {c.lastError && <p className="rounded-xl bg-[#fff8e6] px-3 py-2 text-[12px] text-[#8a5a00]">{c.lastError}</p>}
       {c.provider !== "calendly" && (
         <>
-          <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={c.checkConflicts} disabled={pending} onChange={(e) => start(async () => said(await setConnectionOptions(c.id, e.target.checked, c.addBookings)))} className="h-4 w-4 accent-[#0465C7]" /> Block my busy times</label>
-          <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={c.addBookings} disabled={pending} onChange={(e) => start(async () => said(await setConnectionOptions(c.id, c.checkConflicts, e.target.checked)))} className="h-4 w-4 accent-[#0465C7]" /> Add bookings to this calendar</label>
+          <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={c.checkConflicts} disabled={pending} onChange={(e) => start(async () => said(await setConnectionOptions(c.id, e.target.checked, c.addBookings)))} className="h-4 w-4 accent-[var(--color-brand)]" /> Block my busy times</label>
+          <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={c.addBookings} disabled={pending} onChange={(e) => start(async () => said(await setConnectionOptions(c.id, c.checkConflicts, e.target.checked)))} className="h-4 w-4 accent-[var(--color-brand)]" /> Add bookings to this calendar</label>
         </>
       )}
       <div className="flex gap-2">

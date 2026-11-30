@@ -142,7 +142,7 @@ export async function AiInbox({ accountId, selectedId, canManage }: { accountId:
                   </li>
                 ) : (
                   <li key={m.id} className={`flex ${m.role === "ai" ? "justify-end" : "justify-start"}`}>
-                    <div className={`max-w-[88%] rounded-xl px-4 py-3 shadow-sm sm:max-w-[560px] ${m.role === "ai" ? "rounded-br-md bg-[linear-gradient(135deg,#1a86ee,#0a5fe3)] text-white" : "rounded-bl-md border border-line bg-white"}`}>
+                    <div className={`max-w-[88%] rounded-xl px-4 py-3 shadow-sm sm:max-w-[560px] ${m.role === "ai" ? "rounded-br-md bg-[linear-gradient(135deg,#1a86ee,var(--color-brand))] text-white" : "rounded-bl-md border border-line bg-white"}`}>
                       <p className="whitespace-pre-wrap text-[14px] leading-relaxed">{m.body}</p>
                       <div className={`mt-2 flex items-center gap-1.5 text-[11px] ${m.role === "ai" ? "text-white/75" : "text-faint"}`}>
                         <Icon name={m.role === "ai" ? "spark" : m.channel === "Email" || m.channel === "TYPE_EMAIL" ? "mail" : "phone"} size={11} />

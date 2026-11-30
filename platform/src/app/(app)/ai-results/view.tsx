@@ -143,7 +143,7 @@ export function Results({ days, all, clinics, many, name, now, threads, handoffs
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-navy px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#55e3ec]" /> Live
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--color-brand-3)]" /> Live
           </div>
           <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.03em]">AI results</h1>
           <p className="mt-1 text-[14px] text-muted">{all ? `All ${clinics} clinics` : name} · last {days} days</p>
@@ -288,7 +288,7 @@ export function Results({ days, all, clinics, many, name, now, threads, handoffs
                   <span className="text-[13px] text-muted">of {g.target} booked · {left} days left</span>
                 </div>
                 <div className="relative h-2.5 overflow-hidden rounded-full bg-surface">
-                  <div className="h-full rounded-full bg-[linear-gradient(90deg,#29b0f8,#0a5fe3)]" style={{ width: `${done * 100}%` }} />
+                  <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--color-brand-2),var(--color-brand))]" style={{ width: `${done * 100}%` }} />
                   <div className="absolute top-0 h-full w-0.5 bg-navy/40" style={{ left: `${elapsed * 100}%` }} title="Where it should be by today" />
                 </div>
               </div>
@@ -331,7 +331,7 @@ export function Results({ days, all, clinics, many, name, now, threads, handoffs
                   </span>
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-surface">
-                  <div className="h-full rounded-full bg-[linear-gradient(90deg,#1a86ee,#0a5fe3)]" style={{ width: `${arr[0][1] ? Math.max(2, pct(v, arr[0][1])) : 0}%` }} />
+                  <div className="h-full rounded-full bg-[linear-gradient(90deg,#1a86ee,var(--color-brand))]" style={{ width: `${arr[0][1] ? Math.max(2, pct(v, arr[0][1])) : 0}%` }} />
                 </div>
               </div>
             ))}

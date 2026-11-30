@@ -469,7 +469,7 @@ function Drawer({ a, tz, color, calName, memberName, onClose }: { a: ApptView; t
                     New date and time ({tz.replace(/_/g, " ")})
                     <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="field h-10" />
                   </label>
-                  <label className="mt-2 flex items-center gap-2 text-[13px]"><input type="checkbox" checked={tell} onChange={(e) => setTell(e.target.checked)} className="h-4 w-4 accent-[#0465C7]" /> Email them the new time</label>
+                  <label className="mt-2 flex items-center gap-2 text-[13px]"><input type="checkbox" checked={tell} onChange={(e) => setTell(e.target.checked)} className="h-4 w-4 accent-[var(--color-brand)]" /> Email them the new time</label>
                   <div className="mt-3 flex gap-2">
                     <button type="button" disabled={pending} onClick={() => run(() => rescheduleAction(a.id, new Date(zonedToUtc(when.slice(0, 10), when.slice(11, 16), tz)).toISOString(), tell), true)} className="btn-primary inline-flex h-9 items-center rounded-xl px-4 text-[13px] font-semibold">Move it</button>
                     <button type="button" onClick={() => setMoving(false)} className="btn-ghost inline-flex h-9 items-center rounded-xl px-3 text-[13px] font-semibold">Back</button>
@@ -484,7 +484,7 @@ function Drawer({ a, tz, color, calName, memberName, onClose }: { a: ApptView; t
                     Reason (optional)
                     <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} className="field h-10" />
                   </label>
-                  <label className="mt-2 flex items-center gap-2 text-[13px]"><input type="checkbox" checked={tell} onChange={(e) => setTell(e.target.checked)} className="h-4 w-4 accent-[#0465C7]" /> Email them that it&apos;s cancelled</label>
+                  <label className="mt-2 flex items-center gap-2 text-[13px]"><input type="checkbox" checked={tell} onChange={(e) => setTell(e.target.checked)} className="h-4 w-4 accent-[var(--color-brand)]" /> Email them that it&apos;s cancelled</label>
                   <div className="mt-3 flex gap-2">
                     <button type="button" disabled={pending} onClick={() => run(() => cancelAppointmentAction(a.id, reason, tell), true)} className="inline-flex h-9 items-center rounded-xl bg-[#d92d20] px-4 text-[13px] font-semibold text-white">Cancel it</button>
                     <button type="button" onClick={() => setCancelling(false)} className="btn-ghost inline-flex h-9 items-center rounded-xl px-3 text-[13px] font-semibold">Keep it</button>
