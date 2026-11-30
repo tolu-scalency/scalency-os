@@ -70,7 +70,7 @@ export default async function UsagePage() {
               </div>
               <div className="flex min-w-[240px] flex-[2] items-center gap-3">
                 <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-surface">
-                  <div className="h-full rounded-full bg-[linear-gradient(90deg,#29b0f8,#0a5fe3)]" style={{ width: `${(r.ai / max) * 100}%` }} />
+                  <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--color-brand-2),var(--color-brand))]" style={{ width: `${(r.ai / max) * 100}%` }} />
                 </div>
                 <div className="w-[120px] text-right">
                   <div className="font-mono text-[16px] font-semibold text-navy">{r.ai}</div>

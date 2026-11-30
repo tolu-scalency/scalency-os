@@ -417,7 +417,7 @@ export function WorkflowEditor({
         }}
         onClick={() => setSel({ t: "node", id: node.id })}
         className={`group relative w-[280px] cursor-pointer rounded-xl border bg-white p-3 text-left shadow-[var(--shadow-card)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-pop)] ${
-          isSel ? "border-brand ring-4 ring-[#0a5fe3]/15" : issue ? "border-warn/60" : "border-line"
+          isSel ? "border-brand ring-4 ring-[var(--color-brand)]/15" : issue ? "border-warn/60" : "border-line"
         } ${dragId === node.id ? "opacity-40" : ""}`}
       >
         <div className="flex items-center gap-2.5">
@@ -515,7 +515,7 @@ export function WorkflowEditor({
               <input value={description} onChange={(e) => change(() => setDescription(e.target.value))} placeholder="Optional" className="field h-11" />
             </label>
             <label className="flex cursor-pointer items-start gap-3">
-              <input type="checkbox" checked={stopOnReply} onChange={(e) => change(() => setStopOnReply(e.target.checked))} className="mt-0.5 h-4 w-4 accent-[#0a5fe3]" />
+              <input type="checkbox" checked={stopOnReply} onChange={(e) => change(() => setStopOnReply(e.target.checked))} className="mt-0.5 h-4 w-4 accent-[var(--color-brand)]" />
               <span className="text-[13.5px]">
                 <span className="font-medium">Stop when the lead replies</span>
                 <span className="block text-[12.5px] text-muted">So nobody gets chased after they&apos;ve answered. “Wait for a reply” steps still carry on.</span>

@@ -12,6 +12,8 @@
   --color-bright: #1a86ee;
   --color-brand: #0a5fe3;
   --color-brand-dark: #0848b5;
+  --color-brand-2: #29b0f8;
+  --color-brand-3: #55e3ec;
   --color-navy: #0b2447;
   --color-ink: #061a3a;
   --color-muted: #5b6b82;
@@ -98,8 +100,8 @@ body {
 /* The sidebar: Scalency blue, deeper at the top, with a soft cyan glow. */
 @utility sidebar-blue {
   background:
-    radial-gradient(120% 60% at 0% 0%, var(--sidebar-glow, rgba(85, 227, 236, 0.22)), transparent 60%),
-    linear-gradient(180deg, var(--sidebar-from, #0a3fa6) 0%, var(--sidebar-to, #0a5fe3) 100%);
+    radial-gradient(120% 60% at 0% 0%, var(--sidebar-glow, color-mix(in srgb, var(--color-brand-3) 22%, transparent)), transparent 60%),
+    linear-gradient(180deg, var(--sidebar-from, #0a3fa6) 0%, var(--sidebar-to, var(--color-brand)) 100%);
 }
 
 /* Primary button: the logo gradient, with a gentle lift on hover. */
@@ -146,7 +148,7 @@ body {
   }
   &:focus {
     border-color: var(--color-brand);
-    box-shadow: 0 0 0 3px rgba(10, 95, 227, 0.12);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 12%, transparent);
   }
 }
 
@@ -232,7 +234,7 @@ body {
   width: 2px;
   height: 24px;
   margin: 0 auto;
-  background: repeating-linear-gradient(to bottom, #29b0f8 0, #29b0f8 4px, transparent 4px, transparent 8px);
+  background: repeating-linear-gradient(to bottom, var(--color-brand-2) 0, var(--color-brand-2) 4px, transparent 4px, transparent 8px);
   background-size: 2px 8px;
   animation: flow-down 0.8s linear infinite;
 }
@@ -327,8 +329,8 @@ html {
 /* The app's canvas: a faint grid that fades out down the page (ClinicRx-style, our colours). */
 .app-grid {
   background-image:
-    linear-gradient(rgba(10, 95, 227, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(10, 95, 227, 0.045) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--color-brand) 4.5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-brand) 4.5%, transparent) 1px, transparent 1px);
   background-size: 32px 32px;
   background-position: -1px -1px;
   mask-image: none;

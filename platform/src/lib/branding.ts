@@ -56,9 +56,18 @@ export function brandStyle(b: Branding): Record<string, string> {
   const c = b.color ?? DEFAULT_COLOR;
   const style: Record<string, string> = {};
   if (b.color) {
+    // Every shade the app uses, set here: variables built from other variables are fixed where
+    // they're first defined, so each one has to be given its own value.
+    const two = shade(c, 0.3);
+    const three = shade(c, 0.55);
     style["--color-brand"] = c;
     style["--color-brand-dark"] = shade(c, -0.2);
+    style["--color-brand-2"] = two;
+    style["--color-brand-3"] = three;
+    style["--color-sky"] = two;
+    style["--color-turquoise"] = three;
     style["--color-chip"] = shade(c, 0.88);
+    style["--gradient"] = `linear-gradient(90deg, ${three} 0%, ${two} 50%, ${c} 100%)`;
   }
   if (b.sidebar === "dark") {
     style["--sidebar-from"] = "#0b0f19";

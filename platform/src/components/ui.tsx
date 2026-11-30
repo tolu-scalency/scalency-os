@@ -153,7 +153,7 @@ export function Sparkline({ points }: { points: number[] }) {
   return (
     <svg viewBox="0 0 200 40" preserveAspectRatio="none" className="h-9 w-full" aria-hidden>
       <path d={`${line} L200 40 L0 40 Z`} fill="rgba(47,168,235,0.12)" />
-      <path d={line} fill="none" stroke="#2fa8eb" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={line} fill="none" stroke="var(--color-brand-2)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

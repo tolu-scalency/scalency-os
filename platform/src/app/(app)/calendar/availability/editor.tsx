@@ -51,7 +51,7 @@ export function AvailabilityEditor(p: { userId: string; who: string; isMe: boole
             return (
               <div key={d} className="flex flex-wrap items-start gap-4 px-4 py-3.5">
                 <label className="flex w-36 items-center gap-3 pt-2">
-                  <input type="checkbox" checked={on} onChange={(e) => setDay(d, e.target.checked ? [["09:00", "17:00"]] : [])} className="h-4 w-4 accent-[#0465C7]" />
+                  <input type="checkbox" checked={on} onChange={(e) => setDay(d, e.target.checked ? [["09:00", "17:00"]] : [])} className="h-4 w-4 accent-[var(--color-brand)]" />
                   <span className={`text-[14px] font-semibold ${on ? "" : "text-faint"}`}>{WEEKDAYS[d]}</span>
                 </label>
                 <div className="flex flex-1 flex-col gap-2">
@@ -95,7 +95,7 @@ export function AvailabilityEditor(p: { userId: string; who: string; isMe: boole
                 <button type="button" onClick={() => setOverrides(overrides.filter((_, j) => j !== i))} aria-label="Remove" className="inline-grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface"><Icon name="x" size={13} /></button>
               </div>
               <label className="mt-2 flex items-center gap-2 text-[13px]">
-                <input type="checkbox" checked={o.ranges.length === 0} onChange={(e) => setOverrides(overrides.map((x, j) => (j === i ? { ...x, ranges: e.target.checked ? [] : [["09:00", "13:00"]] } : x)))} className="h-4 w-4 accent-[#0465C7]" />
+                <input type="checkbox" checked={o.ranges.length === 0} onChange={(e) => setOverrides(overrides.map((x, j) => (j === i ? { ...x, ranges: e.target.checked ? [] : [["09:00", "13:00"]] } : x)))} className="h-4 w-4 accent-[var(--color-brand)]" />
                 Day off
               </label>
               {o.ranges.map((r, k) => (

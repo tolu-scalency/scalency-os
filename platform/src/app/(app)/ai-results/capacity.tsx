@@ -32,8 +32,8 @@ export function Capacity({ setterId }: { setterId: string }) {
             <circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#capg)" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${((cap?.full ?? 0) / 100) * 97.4} 97.4`} />
             <defs>
               <linearGradient id="capg" x1="0" x2="1">
-                <stop offset="0" stopColor="#29b0f8" />
-                <stop offset="1" stopColor="#0a5fe3" />
+                <stop offset="0" stopColor="var(--color-brand-2)" />
+                <stop offset="1" stopColor="var(--color-brand)" />
               </linearGradient>
             </defs>
           </svg>
@@ -51,7 +51,7 @@ export function Capacity({ setterId }: { setterId: string }) {
               const full = d.total ? 1 - d.free / d.total : 0;
               return (
                 <div key={d.date} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={`${d.date}: ${d.total - d.free} of ${d.total} taken`}>
-                  <div className="w-full rounded-t-md bg-[linear-gradient(180deg,#29b0f8,#0a5fe3)]" style={{ height: `${Math.max(4, full * 100)}%`, opacity: d.total ? 1 : 0.2 }} />
+                  <div className="w-full rounded-t-md bg-[linear-gradient(180deg,var(--color-brand-2),var(--color-brand))]" style={{ height: `${Math.max(4, full * 100)}%`, opacity: d.total ? 1 : 0.2 }} />
                   <span className="text-[10px] text-faint">{day(d.date)}</span>
                 </div>
               );

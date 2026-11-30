@@ -72,7 +72,7 @@ export function AccessPreview({
                 </legend>
                 {editable && (
                   <label className="mb-2 flex cursor-pointer items-center gap-2 border-b border-line pb-2 text-[12.5px] font-semibold text-navy">
-                    <input type="checkbox" checked={all} onChange={(e) => toggleGroup(g, e.target.checked)} className="h-4 w-4 accent-[#0a5fe3]" />
+                    <input type="checkbox" checked={all} onChange={(e) => toggleGroup(g, e.target.checked)} className="h-4 w-4 accent-[var(--color-brand)]" />
                     All of {g.toLowerCase()}
                   </label>
                 )}
@@ -84,7 +84,7 @@ export function AccessPreview({
                       <li key={p.key}>
                         {editable ? (
                           <label className="flex cursor-pointer items-start gap-2 text-[13px]">
-                            <input type="checkbox" checked={yes} onChange={() => toggle(p.key)} className="mt-0.5 h-4 w-4 flex-none accent-[#0a5fe3]" />
+                            <input type="checkbox" checked={yes} onChange={() => toggle(p.key)} className="mt-0.5 h-4 w-4 flex-none accent-[var(--color-brand)]" />
                             <span>
                               {p.label}
                               {soon && <span className="ml-1 text-[10.5px] text-muted">(soon)</span>}
