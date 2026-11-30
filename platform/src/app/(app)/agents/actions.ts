@@ -7,7 +7,7 @@ import { can, getWorkspace } from "@/lib/data";
 import { randomUUID } from "node:crypto";
 import { adminClient } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
-import { cleanBusiness, cleanRules, DEFAULT_RULES, DEMO_BUSINESS, STAGE_KEYS, type SetterStatus } from "@/lib/setter";
+import { blankBusiness, cleanBusiness, cleanRules, DEFAULT_RULES, STAGE_KEYS, type SetterStatus } from "@/lib/setter";
 
 // The AI setter's settings. Saving the GHL key and the test chat go straight to the
 // ai-setter function from the page (it encrypts the key); everything else is here.
@@ -22,7 +22,7 @@ export async function createSetter() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("setter_agents")
-    .insert({ account_id: ws.account.id, name: "AI setter", status: "off", business: DEMO_BUSINESS, rules: DEFAULT_RULES })
+    .insert({ account_id: ws.account.id, name: "AI setter", status: "off", business: blankBusiness(ws.account.name), rules: DEFAULT_RULES })
     .select("id")
     .single();
   if (error || !data) redirect("/agents?error=1");

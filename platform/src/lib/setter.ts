@@ -281,7 +281,7 @@ export const DEFAULT_RULES: SetterRules = {
   consentTag: "marketing-consent",
 };
 
-/** The pilot demo: a med spa built from the niche playbook's typical US prices. Replace with the real clinic's details. */
+/** A worked med spa example. Shown only as grey hints in empty boxes, never saved into a new setter. */
 export const DEMO_BUSINESS: SetterBusiness = {
   assistantName: "Sophie",
   clinicName: "Glow Aesthetics",
@@ -353,7 +353,7 @@ export function cleanBusiness(v: unknown): SetterBusiness {
   } catch {}
   const link = str(o.bookingLink, 500);
   return {
-    assistantName: str(o.assistantName, 40) || "Sophie",
+    assistantName: str(o.assistantName, 40),
     clinicName: str(o.clinicName, 120),
     location: str(o.location, 200),
     timezone,
@@ -479,3 +479,8 @@ export const TIMEZONES = [
 ];
 
 export const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** A new setter starts blank: the boxes show the business type's example as grey hints until filled in. */
+export function blankBusiness(name: string): SetterBusiness {
+  return cleanBusiness({ clinicName: name, timezone: "Europe/London", spelling: "UK", businessType: "other", bookingMode: "times" });
+}
