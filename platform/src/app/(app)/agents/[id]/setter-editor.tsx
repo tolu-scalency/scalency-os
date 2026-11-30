@@ -240,7 +240,13 @@ function Section({ title, text, children }: { title: string; text?: string; chil
 }
 
 function ClinicTab({ b, set, ro }: { b: SetterBusiness; set: (p: Partial<SetterBusiness>) => void; ro: boolean }) {
-  const t = (k: keyof SetterBusiness) => ({ value: String(b[k] ?? ""), disabled: ro, onChange: (e: { target: { value: string } }) => set({ [k]: e.target.value } as Partial<SetterBusiness>) });
+  // Empty boxes show the chosen business type's example in grey, as a hint only.
+  const hintFor = (k: keyof SetterBusiness) => {
+    const ex = (BUSINESS_TYPES.find((x) => x.id === b.businessType)?.example ?? {}) as Partial<SetterBusiness>;
+    const v = ex[k];
+    return typeof v === "string" && v ? `For example: ${v}` : undefined;
+  };
+  const t = (k: keyof SetterBusiness) => ({ value: String(b[k] ?? ""), placeholder: hintFor(k), disabled: ro, onChange: (e: { target: { value: string } }) => set({ [k]: e.target.value } as Partial<SetterBusiness>) });
   const kind = businessTypeOf(b);
   const fillExample = () =>
     void ask({
@@ -277,7 +283,7 @@ function ClinicTab({ b, set, ro }: { b: SetterBusiness; set: (p: Partial<SetterB
         <div className="grid gap-4 sm:grid-cols-3">
           <label className={label}>
             Assistant&apos;s name
-            <input {...t("assistantName")} maxLength={40} className={field} />
+            <input {...t("assistantName")} maxLength={40} placeholder="For example: Ava" className={field} />
           </label>
           <label className={label}>
             Business name
@@ -365,7 +371,7 @@ function ClinicTab({ b, set, ro }: { b: SetterBusiness; set: (p: Partial<SetterB
           <legend className="mb-1.5 text-[12.5px] font-semibold text-navy">How the AI gets them booked</legend>
           {(
             [
-              ["times", "Offer 2 times and book it", "The AI checks the GHL calendar, offers two times and books the one they pick. The link is only sent if they ask."],
+              ["times", "Offer 2 times and book it", "The AI checks the calendar, offers two times and books the one they pick. The link is only sent if they ask."],
               ["link", "Send the booking link", "They pick a time themselves. If they'd rather, the AI can still offer times."],
               ["both", "Offer 2 times and the link", "Two times, plus the link in case neither suits."],
             ] as const
@@ -433,7 +439,7 @@ function ClinicTab({ b, set, ro }: { b: SetterBusiness; set: (p: Partial<SetterB
             {...t("scripts")}
             rows={8}
             maxLength={6000}
-            placeholder={"Lead: How much is Botox?\nUs: Great question! Botox is £9 a unit and most people need 20 to 40. Is it your forehead or around the eyes you'd like to soften?\n\nLead: I'm a bit nervous\nUs: Totally normal, most of our clients said the same! It's a quick pinch and you're in and out in 20 minutes."}
+            placeholder={"For example:\nLead: How much does it cost?\nUs: Good question. It depends on what you need, so we cover it on a short call. Would Tuesday or Wednesday suit you better?"}
             className={area}
           />
         </label>
@@ -1216,7 +1222,7 @@ function TestTab({ setterId, b, r }: { setterId: string; b: SetterBusiness; r: S
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [text, setText] = useState("");
   const [first, setFirst] = useState("Jess");
-  const [form, setForm] = useState("Treatment: Botox/Fillers. Had it before: No, first time. When: within 2 weeks. Best time: evening.");
+  const [form, setForm] = useState("");
   const [touch, setTouch] = useState(0);
   // What the AI has learnt about the lead so far, and whether this chat has a (pretend) booking to move or cancel.
   const [qual, setQual] = useState<Record<string, string | number | boolean | null> | null>(null);
@@ -1259,7 +1265,7 @@ function TestTab({ setterId, b, r }: { setterId: string; b: SetterBusiness; r: S
         mode,
         touch,
         first_name: first,
-        lead_details: `Form answers: ${form}`,
+        lead_details: form.trim() ? `Form answers: ${form}` : "",
         business: b,
         rules: r,
         turns: history.filter((t) => t.who !== "event").map((t) => ({ who: t.who, text: t.text, at: t.at })),
@@ -1381,7 +1387,7 @@ function TestTab({ setterId, b, r }: { setterId: string; b: SetterBusiness; r: S
           </label>
           <label className={label}>
             Their form answers
-            <textarea value={form} onChange={(e) => setForm(e.target.value)} rows={4} className={area} />
+            <textarea value={form} onChange={(e) => setForm(e.target.value)} rows={4} placeholder="For example: What do you need help with: more booked appointments. Monthly revenue: £20k. Owner: yes." className={area} />
           </label>
           <button type="button" disabled={pending} onClick={() => ask("opener", [])} className="btn-primary inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-[13px] font-semibold">
             <Icon name="zap" size={14} /> New lead comes in
