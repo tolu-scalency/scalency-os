@@ -22,7 +22,7 @@ export default async function AgentsPage({ searchParams }: { searchParams: Promi
   const canEdit = can(ws, "ai.manage");
   const supabase = await createClient();
   const [{ data: agents }, { data: threads }] = await Promise.all([
-    supabase.from("setter_agents").select("id, name, status, business, ghl_location_name, updated_at").eq("account_id", ws.account.id).order("created_at"),
+    supabase.from("setter_agents").select("id, name, status, engine, business, ghl_location_name, updated_at").eq("account_id", ws.account.id).order("created_at"),
     supabase.from("setter_threads").select("agent_id, state").eq("account_id", ws.account.id).gte("created_at", daysAgo(30)),
   ]);
   const count = (id: string, state?: string) => (threads ?? []).filter((t) => t.agent_id === id && (!state || t.state === state)).length;
@@ -80,7 +80,7 @@ export default async function AgentsPage({ searchParams }: { searchParams: Promi
                   <div className="truncate text-[15px] font-semibold">{a.name}</div>
                   <div className="truncate text-[12.5px] text-muted">
                     {b.clinicName || "No business yet"}
-                    {a.ghl_location_name ? ` · GHL: ${a.ghl_location_name}` : " · GHL not connected"}
+                    {a.engine === "scalency" ? " · Inside Scalency" : a.ghl_location_name ? ` · GHL: ${a.ghl_location_name}` : " · GHL not connected"}
                   </div>
                 </div>
                 <div className="flex gap-5 text-[12px] text-muted">

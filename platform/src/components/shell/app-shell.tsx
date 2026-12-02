@@ -50,6 +50,8 @@ export type ShellUser = {
   permissions: string[];
   /** The workspace's own logo, shown in the sidebar instead of its name. */
   logo?: string | null;
+  /** Menu sections the workspace has hidden. */
+  hiddenNav?: string[];
   /** Set while the workspace is in test mode: where lead messages go instead. */
   testMode?: { email: string | null; phone: string | null } | null;
 };
@@ -256,7 +258,7 @@ function Sidebar({ pathname, user, collapsed, onToggle, mobile = false }: { path
         </Link>
       </div>
 
-      <NavList pathname={pathname} collapsed={collapsed} mobile={mobile} groups={navFor(user.permissions).nav} />
+      <NavList pathname={pathname} collapsed={collapsed} mobile={mobile} groups={navFor(user.permissions).nav.filter((g) => !user.hiddenNav?.includes(g.key))} />
 
       <div className="flex-none border-t border-white/10 px-3 py-3">
         {(() => {

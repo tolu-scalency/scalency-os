@@ -111,22 +111,25 @@ export function SetterEditor({
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  const tabs: [Tab, string, string][] = [
-    ["clinic", "Business", "building"],
-    ["knowledge", "Knowledge", "book"],
-    ["rules", "Hours and alerts", "clock"],
-    ["journey", "Journey", "zap"],
-    ["showup", "Show-up and consent", "calendar"],
-    ["retention", "Reviews and rebooking", "star"],
-    ["voice", "Voice AI", "phone"],
-    ["ghl", "Where it works", "link"],
-    ["test", "Test chat", "mail"],
-    ["reactivate", "Reactivation", "refresh"],
-    ["conversations", `Conversations ${threads.length ? `(${threads.length})` : ""}`, "inbox"],
+  // Six areas instead of eleven tabs; areas with more than one part show a small switcher.
+  const inGhl = setter.engine !== "scalency";
+  const groups: { key: string; label: string; icon: IconName; parts: [Tab, string][] }[] = [
+    { key: "setup", label: "Setup", icon: "building", parts: [["clinic", "Your business"], ["ghl", "Where it works"]] },
+    { key: "knowledge", label: "Knowledge", icon: "book", parts: [["knowledge", "Knowledge"]] },
+    { key: "follow", label: "Follow-ups", icon: "zap", parts: [["journey", "Follow-up plan"], ["rules", "Hours and alerts"]] },
+    {
+      key: "extras",
+      label: "Extras",
+      icon: "star",
+      parts: [["showup", "Reminders and no-shows"], ["retention", "Reviews and rebooking"], ["voice", "AI calls"], ...(inGhl ? ([["reactivate", "Old leads"]] as [Tab, string][]) : [])],
+    },
+    { key: "test", label: "Test chat", icon: "mail", parts: [["test", "Test chat"]] },
+    { key: "conversations", label: `Conversations${threads.length ? ` (${threads.length})` : ""}`, icon: "inbox", parts: [["conversations", "Conversations"]] },
   ];
+  const group = groups.find((g) => g.parts.some(([k]) => k === tab)) ?? groups[0];
 
   return (
-    <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-5 px-4 py-5 sm:px-8 sm:py-7">
+    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-4 px-4 py-4 sm:px-6 sm:py-5">
       <div className="flex flex-wrap items-center gap-2">
         <Link href="/agents" className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted hover:bg-white" aria-label="Back to AI setters">
           <Icon name="arrowLeft" size={17} />
@@ -140,7 +143,7 @@ export function SetterEditor({
           }}
           maxLength={120}
           aria-label="Name"
-          className="min-w-0 flex-[1_1_220px] rounded-lg bg-transparent px-2 py-1 text-[22px] font-semibold tracking-[-0.02em] outline-none hover:bg-white focus:bg-white focus:ring-2 focus:ring-sky/40"
+          className="min-w-0 flex-[1_1_220px] rounded-lg bg-transparent px-2 py-1 text-[20px] font-semibold tracking-[-0.02em] outline-none hover:bg-white focus:bg-white focus:ring-2 focus:ring-sky/40"
         />
         <div className="flex rounded-xl bg-white p-1 ring-1 ring-line" role="radiogroup" aria-label="Status">
           {(["off", "test", "live"] as SetterStatus[]).map((s) => (
@@ -177,17 +180,26 @@ export function SetterEditor({
         </p>
       )}
 
-      <div className="-mx-1 flex gap-1 overflow-x-auto rounded-xl bg-white p-1 ring-1 ring-line [scrollbar-width:none]">
-        {tabs.map(([k, l, icon]) => (
-          <button key={k} type="button" onClick={() => setTab(k)} className={`inline-flex min-h-9 flex-none items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-[13px] font-semibold transition-colors ${tab === k ? "bg-navy text-white shadow-sm" : "text-muted hover:bg-surface hover:text-navy"}`}>
-            <Icon name={icon as IconName} size={14} /> {l}
+      <nav className="flex gap-5 overflow-x-auto border-b border-line text-[13.5px] font-medium [scrollbar-width:none]" aria-label="AI setter settings">
+        {groups.map((g) => (
+          <button key={g.key} type="button" onClick={() => setTab(g.parts[0][0])} className={`-mb-px inline-flex flex-none items-center gap-1.5 whitespace-nowrap border-b-2 px-0.5 pb-2.5 pt-1 ${group.key === g.key ? "border-brand text-brand" : "border-transparent text-muted hover:text-navy"}`}>
+            <Icon name={g.icon} size={14} /> {g.label}
           </button>
         ))}
-      </div>
+      </nav>
+      {group.parts.length > 1 && (
+        <div className="flex flex-wrap gap-1.5">
+          {group.parts.map(([k, l]) => (
+            <button key={k} type="button" onClick={() => setTab(k)} className={`h-8 rounded-full px-3 text-[12.5px] font-medium ${tab === k ? "bg-navy text-white" : "bg-white text-muted ring-1 ring-line hover:text-navy"}`}>
+              {l}
+            </button>
+          ))}
+        </div>
+      )}
 
       {tab === "clinic" && <ClinicTab b={b} set={setBiz} ro={ro} />}
       {tab === "knowledge" && <KnowledgeTab setterId={setter.id} items={knowledge} b={b} setBiz={setBiz} ro={ro} />}
-      {tab === "rules" && <RulesTab r={r} set={setRules} ro={ro} />}
+      {tab === "rules" && <RulesTab r={r} set={setRules} ro={ro} inGhl={inGhl} />}
       {tab === "journey" && <JourneyTab r={r} set={setRules} ro={ro} />}
       {tab === "retention" && <RetentionTab r={r} set={setRules} b={b} setBiz={setBiz} ro={ro} />}
       {tab === "showup" && <ShowUpTab r={r} set={setRules} ro={ro} />}
@@ -247,23 +259,25 @@ function ClinicTab({ b, set, ro }: { b: SetterBusiness; set: (p: Partial<SetterB
     return typeof v === "string" && v ? `For example: ${v}` : undefined;
   };
   const t = (k: keyof SetterBusiness) => ({ value: String(b[k] ?? ""), placeholder: hintFor(k), disabled: ro, onChange: (e: { target: { value: string } }) => set({ [k]: e.target.value } as Partial<SetterBusiness>) });
-  const kind = businessTypeOf(b);
-  const fillExample = () =>
-    void ask({
-      title: `Fill in the ${kind.label.toLowerCase()} example?`,
-      text: "This replaces the business name, first step, services, offer, proof and tone with example wording you can edit. Your assistant's name, location, time zone and instructions stay as they are.",
-      confirm: "Fill in example",
-      danger: false,
-    }).then((ok) => ok && set({ ...kind.example }));
+  const [more, setMore] = useState(Boolean(b.financing || b.whoTreats || b.proof || b.faqs || b.reactivationOffer || b.depositLink || b.phone || b.website));
+  const [advanced, setAdvanced] = useState(Boolean(b.scripts || b.instructions));
+  // Safety wording for treatments only matters for health and beauty businesses.
+  const clinical = b.businessType === "med_spa" || b.businessType === "dental";
+
   return (
     <div className="flex flex-col gap-4">
-      <p className="rounded-xl bg-chip px-4 py-3 text-[13px] text-brand">
-        The AI only states facts from here. Anything missing, it says it&apos;ll check with the team. Start with the example for your kind of business, then change it to the real details.
-      </p>
-      <Section title="Kind of business" text="This sets how the AI talks, the questions it expects and its safety rules. Works for any business, not just clinics.">
-        <div className="flex flex-wrap items-end gap-3">
-          <label className={`${label} min-w-[240px] flex-1`}>
-            Business type
+      <Section title="The basics" text="Who the AI is and who it works for. It only states facts you give it here; anything else, it says it'll check with the team.">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <label className={label}>
+            Business name
+            <input {...t("clinicName")} maxLength={120} className={field} />
+          </label>
+          <label className={label}>
+            AI&apos;s name
+            <input {...t("assistantName")} maxLength={40} placeholder="For example: Ava" className={field} />
+          </label>
+          <label className={label}>
+            Kind of business
             <select value={b.businessType} disabled={ro} onChange={(e) => set({ businessType: e.target.value as SetterBusiness["businessType"] })} className={field}>
               {BUSINESS_TYPES.map((x) => (
                 <option key={x.id} value={x.id}>
@@ -272,37 +286,9 @@ function ClinicTab({ b, set, ro }: { b: SetterBusiness; set: (p: Partial<SetterB
               ))}
             </select>
           </label>
-          {!ro && (
-            <button type="button" onClick={fillExample} className="btn-ghost inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 text-[13px] font-semibold">
-              <Icon name="spark" size={14} /> Fill in example details
-            </button>
-          )}
-        </div>
-      </Section>
-      <Section title="Who's messaging" text="The AI introduces itself by this name as the business's coordinator. It never claims to be a person.">
-        <div className="grid gap-4 sm:grid-cols-3">
           <label className={label}>
-            Assistant&apos;s name
-            <input {...t("assistantName")} maxLength={40} placeholder="For example: Ava" className={field} />
-          </label>
-          <label className={label}>
-            Business name
-            <input {...t("clinicName")} maxLength={120} className={field} />
-          </label>
-          <label className={label}>
-            Spelling
-            <select value={b.spelling} disabled={ro} onChange={(e) => set({ spelling: e.target.value === "UK" ? "UK" : "US" })} className={field}>
-              <option value="US">US</option>
-              <option value="UK">UK</option>
-            </select>
-          </label>
-        </div>
-      </Section>
-      <Section title="Where and when">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className={label}>
-            Location
-            <input {...t("location")} maxLength={200} placeholder="London" className={field} />
+            Where you are
+            <input {...t("location")} maxLength={200} placeholder="For example: London, or online" className={field} />
           </label>
           <label className={label}>
             Time zone
@@ -315,147 +301,156 @@ function ClinicTab({ b, set, ro }: { b: SetterBusiness; set: (p: Partial<SetterB
             </select>
           </label>
           <label className={label}>
-            Phone
-            <input {...t("phone")} maxLength={40} className={field} />
-          </label>
-          <label className={label}>
-            Website
-            <input {...t("website")} maxLength={200} className={field} />
-          </label>
-        </div>
-      </Section>
-      <Section title="Urgent problems after a treatment" text="If a patient describes a reaction or complication, the AI stops, sends one fixed safe message and alerts your team as urgent. It never gives medical advice.">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <label className={label}>
-            On-call number
-            <input {...t("urgentPhone")} maxLength={40} placeholder="Blank: uses the main phone" className={field} />
-          </label>
-          <label className={`${label} sm:col-span-2`}>
-            What to tell them (optional)
-            <textarea {...t("urgentAdvice")} maxLength={600} rows={3} placeholder="Blank: asks them to call the clinic, and 999 or A&E only for severe signs such as vision changes, skin turning white or grey, or trouble breathing." className={field} />
+            Spelling
+            <select value={b.spelling} disabled={ro} onChange={(e) => set({ spelling: e.target.value === "UK" ? "UK" : "US" })} className={field}>
+              <option value="UK">UK</option>
+              <option value="US">US</option>
+            </select>
           </label>
         </div>
       </Section>
-      <Section title="The first step it books" text="A consultation, discovery call, quote visit, valuation or trial. The AI books this; it doesn't sell the service itself.">
+
+      <Section title="What the AI books" text="The first step, such as a call, consultation, quote visit or trial. The AI books this; it doesn't sell the service itself.">
         <div className="grid gap-4 sm:grid-cols-3">
           <label className={label}>
             Called
-            <input {...t("consultName")} maxLength={80} placeholder="free consultation" className={field} />
+            <input {...t("consultName")} maxLength={80} placeholder="For example: strategy call" className={field} />
           </label>
           <label className={label}>
             How long
-            <input {...t("consultLength")} maxLength={40} className={field} />
+            <input {...t("consultLength")} maxLength={40} placeholder="For example: 30 minutes" className={field} />
           </label>
           <label className={label}>
             Price
-            <input {...t("consultPrice")} maxLength={120} className={field} />
+            <input {...t("consultPrice")} maxLength={120} placeholder="For example: free, no obligation" className={field} />
           </label>
         </div>
-        <label className={label}>
-          Booking link (optional)
-          <input {...t("bookingLink")} maxLength={500} placeholder="https://" className={field} />
-          <span className={hint}>Your GHL or other booking page. Choose below when the AI sends it.</span>
-        </label>
-        <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
-          <label className={label}>
-            Deposit link (optional)
-            <input {...t("depositLink")} maxLength={500} placeholder="https://buy.stripe.com/…" className={field} />
-            <span className={hint}>A Stripe or GHL payment link. After booking a treatment, the AI sends it once and says it comes off the final price.</span>
-          </label>
-          <label className={label}>
-            Deposit amount
-            <input {...t("depositAmount")} maxLength={40} placeholder="£30 deposit" className={field} />
-          </label>
-        </div>
-        <fieldset className="flex flex-col gap-2" disabled={ro}>
-          <legend className="mb-1.5 text-[12.5px] font-semibold text-navy">How the AI gets them booked</legend>
-          {(
-            [
-              ["times", "Offer 2 times and book it", "The AI checks the calendar, offers two times and books the one they pick. The link is only sent if they ask."],
-              ["link", "Send the booking link", "They pick a time themselves. If they'd rather, the AI can still offer times."],
-              ["both", "Offer 2 times and the link", "Two times, plus the link in case neither suits."],
-            ] as const
-          ).map(([v, title, text]) => (
-            <label key={v} className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-[13.5px] ${b.bookingMode === v ? "border-brand bg-chip" : "border-line"}`}>
-              <input type="radio" name="booking-mode" checked={b.bookingMode === v} onChange={() => set({ bookingMode: v })} className="mt-0.5 h-4 w-4 accent-[var(--color-brand)]" />
-              <span>
-                <span className="font-semibold">{title}</span>
-                <span className="block text-[12px] text-muted">{text}</span>
-              </span>
+        <div className="flex flex-col gap-2">
+          <span className={label}>How it gets them booked</span>
+          <div className="inline-flex w-fit flex-wrap rounded-lg border border-line bg-surface p-0.5" role="radiogroup">
+            {(
+              [
+                ["times", "Offers 2 times"],
+                ["link", "Sends the link"],
+                ["both", "Both"],
+              ] as const
+            ).map(([v, l]) => (
+              <button key={v} type="button" role="radio" aria-checked={b.bookingMode === v} disabled={ro} onClick={() => set({ bookingMode: v })} className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium ${b.bookingMode === v ? "bg-white text-navy shadow-sm" : "text-muted hover:text-navy"}`}>
+                {l}
+              </button>
+            ))}
+          </div>
+          <span className={hint}>{b.bookingMode === "times" ? "It checks the calendar, offers two free times and books the one they pick." : b.bookingMode === "link" ? "It sends your booking link so they pick a time themselves." : "It offers two times, plus the link in case neither suits."}</span>
+          {b.bookingMode !== "times" && (
+            <label className={label}>
+              Booking link
+              <input {...t("bookingLink")} maxLength={500} placeholder="https://" className={field} />
+              {!b.bookingLink && <span className="text-[12px] font-medium text-warn">Add the link, or the AI will offer times instead.</span>}
             </label>
-          ))}
-          {b.bookingMode !== "times" && !b.bookingLink && <span className="text-[12px] font-medium text-warn">Add the booking link above, or the AI will offer times instead.</span>}
-        </fieldset>
+          )}
+        </div>
       </Section>
-      <Section title="Services, prices and offer">
+
+      <Section title="What you offer" text="One thing per line. Keep it short: the AI works best with plain facts.">
         <label className={label}>
-          Services and starting prices
-          <textarea {...t("services")} rows={7} className={area} />
-          <span className={hint}>One per line. The AI gives these starting prices and says the {kind.expert} confirms the exact price.</span>
+          Services and prices
+          <textarea {...t("services")} rows={5} className={area} />
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className={label}>
-            Current offer
-            <textarea {...t("offer")} rows={3} className={area} />
+            Offer right now (optional)
+            <textarea {...t("offer")} rows={2} className={area} />
           </label>
           <label className={label}>
-            Offer for old leads coming back (optional)
-            <textarea {...t("reactivationOffer")} rows={2} placeholder="20% off your first treatment if you book this month" className={area} />
-            <span className={hint}>Used by Reactivation. Blank: it uses the current offer.</span>
-          </label>
-          <label className={label}>
-            Payment options
-            <textarea {...t("financing")} rows={3} className={area} />
+            Rules people should know (optional)
+            <textarea {...t("policies")} rows={2} placeholder="For example: 24 hours' notice to move a call." className={area} />
           </label>
         </div>
+        <label className={label}>
+          How it should sound
+          <input {...t("tone")} maxLength={300} placeholder="For example: friendly, short and direct, no hard selling" className={field} />
+        </label>
+
+        <button type="button" onClick={() => setMore((x) => !x)} className="inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-brand">
+          <Icon name={more ? "up" : "chevronDown"} size={14} /> {more ? "Fewer details" : "More details (optional)"}
+        </button>
+        {more && (
+          <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
+            <label className={label}>
+              Who they&apos;ll deal with
+              <textarea {...t("whoTreats")} rows={2} placeholder="For example: calls are with the founder." className={area} />
+            </label>
+            <label className={label}>
+              Payment options
+              <textarea {...t("financing")} rows={2} placeholder="For example: monthly or paid in full." className={area} />
+            </label>
+            <label className={label}>
+              Results and reviews (real ones only)
+              <textarea {...t("proof")} rows={2} className={area} />
+            </label>
+            <label className={label}>
+              Other questions people ask
+              <textarea {...t("faqs")} rows={2} placeholder="For example: we work with businesses across the UK." className={area} />
+            </label>
+            <label className={label}>
+              Offer for old leads coming back
+              <textarea {...t("reactivationOffer")} rows={2} placeholder="Blank: uses the offer above" className={area} />
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className={label}>
+                Phone
+                <input {...t("phone")} maxLength={40} className={field} />
+              </label>
+              <label className={label}>
+                Website
+                <input {...t("website")} maxLength={200} className={field} />
+              </label>
+              <label className={label}>
+                Deposit link
+                <input {...t("depositLink")} maxLength={500} placeholder="https://" className={field} />
+              </label>
+              <label className={label}>
+                Deposit amount
+                <input {...t("depositAmount")} maxLength={40} placeholder="£30" className={field} />
+              </label>
+            </div>
+          </div>
+        )}
       </Section>
-      <Section title="Trust and rules">
-        <label className={label}>
-          Who does the work
-          <textarea {...t("whoTreats")} rows={2} className={area} />
-        </label>
-        <label className={label}>
-          Policies (deposits, cancellations, age, offer rules)
-          <textarea {...t("policies")} rows={4} className={area} />
-        </label>
-        <label className={label}>
-          Proof: results and reviews the AI may mention
-          <textarea {...t("proof")} rows={3} className={area} />
-          <span className={hint}>Only real ones. The AI uses these in its &quot;proof&quot; follow-up.</span>
-        </label>
-        <label className={label}>
-          Other answers (parking, hours, anything people ask)
-          <textarea {...t("faqs")} rows={3} className={area} />
-        </label>
-        <label className={label}>
-          Tone notes
-          <textarea {...t("tone")} rows={2} className={area} />
-        </label>
-      </Section>
-      <Section title="Example replies (your scripts)" text="Paste a few real replies or your setter scripts. The AI copies the tone, length and style, never word for word, and only states facts from the details above.">
-        <label className={label}>
-          Scripts and example replies
-          <textarea
-            {...t("scripts")}
-            rows={8}
-            maxLength={6000}
-            placeholder={"For example:\nLead: How much does it cost?\nUs: Good question. It depends on what you need, so we cover it on a short call. Would Tuesday or Wednesday suit you better?"}
-            className={area}
-          />
-        </label>
-      </Section>
-      <Section title="Your instructions" text="Anything else the AI should always or never do, in plain words. It follows these on top of its standard rules (its safety rules always come first).">
-        <label className={label}>
-          Instructions
-          <textarea
-            {...t("instructions")}
-            rows={6}
-            maxLength={3000}
-            placeholder={"Always ask what area they live in before offering times.\nNever offer appointments on Saturdays.\nIf they mention a wedding, ask the date."}
-            className={area}
-          />
-          <span className={hint}>One rule per line works best. Try them straight away in the Test chat.</span>
-        </label>
+
+      {clinical && (
+        <Section title="If someone reports a problem after a treatment" text="The AI stops, sends one fixed safe message and alerts your team as urgent. It never gives medical advice.">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <label className={label}>
+              On-call number
+              <input {...t("urgentPhone")} maxLength={40} placeholder="Blank: uses the main phone" className={field} />
+            </label>
+            <label className={`${label} sm:col-span-2`}>
+              What to tell them (optional)
+              <textarea {...t("urgentAdvice")} maxLength={600} rows={2} placeholder="Blank: asks them to call you, and the emergency services for severe signs." className={area} />
+            </label>
+          </div>
+        </Section>
+      )}
+
+      <Section title="Your words (optional)" text="Paste a few real replies so it copies your style, and add any rules it must always follow.">
+        <button type="button" onClick={() => setAdvanced((x) => !x)} className="inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-brand">
+          <Icon name={advanced ? "up" : "chevronDown"} size={14} /> {advanced ? "Hide" : "Add example replies and rules"}
+        </button>
+        {advanced && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className={label}>
+              Example replies
+              <textarea {...t("scripts")} rows={6} maxLength={6000} placeholder={"Lead: How much does it cost?\nUs: It depends on what you need, so we cover it on a short call. Would Tuesday or Wednesday suit you?"} className={area} />
+              <span className={hint}>It copies the tone and length, never word for word.</span>
+            </label>
+            <label className={label}>
+              Rules to always follow
+              <textarea {...t("instructions")} rows={6} maxLength={3000} placeholder={"Always ask what they do before offering times.\nNever offer Saturday calls."} className={area} />
+              <span className={hint}>One rule per line. Try them in the Test chat.</span>
+            </label>
+          </div>
+        )}
       </Section>
     </div>
   );
@@ -481,7 +476,7 @@ function TagListInput({ value, onChange, disabled, placeholder }: { value: strin
   );
 }
 
-function RulesTab({ r, set, ro }: { r: SetterRules; set: (p: Partial<SetterRules>) => void; ro: boolean }) {
+function RulesTab({ r, set, ro, inGhl = true }: { r: SetterRules; set: (p: Partial<SetterRules>) => void; ro: boolean; inGhl?: boolean }) {
   const [days, setDays] = useState(r.followUpDays.join(", "));
   return (
     <div className="flex flex-col gap-4">
@@ -537,40 +532,40 @@ function RulesTab({ r, set, ro }: { r: SetterRules; set: (p: Partial<SetterRules
             {r.followUpDays.length} follow-ups: value text, proof, straight talk, &quot;we&apos;re all busy&quot;, value text, then a last friendly check-in.
           </span>
         </label>
-        <label className="flex items-start gap-2 text-[13.5px]">
+        {inGhl && <label className="flex items-start gap-2 text-[13.5px]">
           <input type="checkbox" checked={r.teamTasks} disabled={ro} onChange={(e) => set({ teamTasks: e.target.checked })} className="mt-0.5 h-4 w-4 accent-[var(--color-brand)]" />
           <span>
             Create tasks in GHL for what a person does
             <span className="block text-[12px] text-muted">Call twice when a lead comes in, Instagram DM on day 1, selfie video on day 3, &quot;we&apos;re all busy&quot; video on day 8.</span>
           </span>
-        </label>
+        </label>}
       </Section>
-      <Section title="Team alerts" text="Tell the clinic's team when a person needs to step in. For WhatsApp group alerts, make a GHL workflow with an Inbound Webhook trigger that sends a WhatsApp or SMS, and paste its address here.">
+      <Section title="Team alerts" text={inGhl ? "Tell the team when a person needs to step in. For WhatsApp group alerts, make a GHL workflow with an Inbound Webhook trigger that sends a WhatsApp or SMS, and paste its address here." : "Tell the team when a person needs to step in. Hand-overs also add a task on the contact and a message in the Leads chat."}>
         <label className={label}>
           Alert the team about
           <select value={r.alertOn} disabled={ro} onChange={(e) => set({ alertOn: e.target.value as SetterRules["alertOn"] })} className={field}>
             <option value="handoffs">Handoffs and no-shows (recommended)</option>
-            <option value="urgent">Urgent only (complications, medical questions, complaints)</option>
+            <option value="urgent">Urgent only (complaints and anything risky)</option>
             <option value="all">Everything, including every booking</option>
             <option value="off">Nothing</option>
           </select>
         </label>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className={label}>
+        <div className={`grid gap-4 ${inGhl ? "sm:grid-cols-2" : ""}`}>
+          {inGhl && <label className={label}>
             Alert webhook (optional)
             <input value={r.alertWebhook} disabled={ro} onChange={(e) => set({ alertWebhook: e.target.value.trim() })} placeholder="https://services.leadconnectorhq.com/hooks/…" maxLength={500} className={field} />
             <span className={hint}>Gets the contact, reason, priority and a link to them in GHL.</span>
-          </label>
+          </label>}
           <label className={label}>
             Alert email (optional)
-            <input value={r.alertEmail} disabled={ro} onChange={(e) => set({ alertEmail: e.target.value })} placeholder="frontdesk@clinic.co.uk" maxLength={300} className={field} />
+            <input value={r.alertEmail} disabled={ro} onChange={(e) => set({ alertEmail: e.target.value })} placeholder="team@yourbusiness.co.uk" maxLength={300} className={field} />
             <span className={hint}>Up to 5, separated by commas.</span>
           </label>
         </div>
         <div className="grid gap-4 sm:grid-cols-[1fr_220px]">
           <label className={label}>
             Alert words (what customers say)
-            <TagListInput value={r.alertKeywords} onChange={(v) => set({ alertKeywords: v })} disabled={ro} placeholder="refund, manager, complaint, reaction, lawyer" />
+            <TagListInput value={r.alertKeywords} onChange={(v) => set({ alertKeywords: v })} disabled={ro} placeholder="refund, manager, complaint, cancel, lawyer" />
             <span className={hint}>If a lead&apos;s message has any of these words or phrases, the team is told straight away. Separate with commas.</span>
           </label>
           <label className={label}>
@@ -582,6 +577,7 @@ function RulesTab({ r, set, ro }: { r: SetterRules; set: (p: Partial<SetterRules
           </label>
         </div>
       </Section>
+      {inGhl && <>
       <Section title="When the AI joins" text="Which conversations the AI takes part in. Your 3 GHL workflows decide what it hears about; these decide what it does with it.">
         <label className="flex items-start gap-2 text-[13.5px]">
           <input type="checkbox" checked={r.joinNewLeads} disabled={ro} onChange={(e) => set({ joinNewLeads: e.target.checked })} className="mt-0.5 h-4 w-4 accent-[var(--color-brand)]" />
@@ -630,6 +626,7 @@ function RulesTab({ r, set, ro }: { r: SetterRules; set: (p: Partial<SetterRules
           </span>
         </label>
       </Section>
+      </>}
       <Section title="Booking and replies">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className={label}>

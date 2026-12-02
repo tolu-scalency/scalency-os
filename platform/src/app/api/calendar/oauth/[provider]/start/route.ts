@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getWorkspace } from "@/lib/data";
-import { authUrl, providerReady } from "@/lib/calendar/providers";
+import { authUrl, calendlySignInReady, providerReady } from "@/lib/calendar/providers";
 
 // Starts "Connect Google Calendar" or "Connect Outlook" for the signed-in person, in the
 // workspace they're in. A one-time state value in a cookie proves the reply is theirs.
@@ -11,8 +11,8 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request, ctx: { params: Promise<{ provider: string }> }) {
   const { provider } = await ctx.params;
   const back = new URL("/calendar/connections", request.url);
-  if (provider !== "google" && provider !== "microsoft") return NextResponse.redirect(back);
-  if (!providerReady(provider)) {
+  if (provider !== "google" && provider !== "microsoft" && provider !== "calendly") return NextResponse.redirect(back);
+  if (provider === "calendly" ? !calendlySignInReady() : !providerReady(provider)) {
     back.searchParams.set("error", `${provider}-setup`);
     return NextResponse.redirect(back);
   }

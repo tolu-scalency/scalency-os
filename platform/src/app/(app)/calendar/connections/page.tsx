@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Page, PageHeader } from "@/components/ui";
 import { can, getWorkspace, memberNames } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { providerReady } from "@/lib/calendar/providers";
+import { providerReady, calendlySignInReady } from "@/lib/calendar/providers";
 import { CalendarTabs } from "../tabs";
 import { Connections, type ConnView } from "./connections";
 
@@ -52,7 +52,7 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
         me={ws.userId}
         canManage={can(ws, "calendars.manage")}
         conns={conns}
-        ready={{ google: providerReady("google"), microsoft: providerReady("microsoft") }}
+        ready={{ google: providerReady("google"), microsoft: providerReady("microsoft"), calendly: calendlySignInReady() }}
       />
     </Page>
   );

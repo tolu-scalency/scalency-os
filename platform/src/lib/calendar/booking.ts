@@ -476,7 +476,7 @@ export async function syncCalendly(admin: Db, accountId?: string) {
   let imported = 0;
   for (const c of (data ?? []) as Connection[]) {
     try {
-      const bookings = await calendlyBookings(c);
+      const bookings = await calendlyBookings(c, admin);
       const ids = bookings.map((b) => b.id);
       const { data: existing } = ids.length
         ? await admin.from("appointments").select("id, external_id, status, starts_at, ends_at").eq("account_id", c.account_id).eq("external_provider", "calendly").in("external_id", ids)
