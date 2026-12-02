@@ -5,12 +5,13 @@ import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icon";
 import { notify } from "@/components/toast";
 import { brandStyle, DEFAULT_COLOR, FONTS, PRESETS, type Branding } from "@/lib/branding";
+import { NAV } from "@/lib/nav";
 import { saveBranding } from "../actions";
 
 const label = "text-[12.5px] font-semibold text-navy";
 const hint = "text-[12px] text-muted";
 
-// Settings, Branding: the workspace's logo, colour, sidebar and font, with a live preview.
+// Settings, Branding: the workspace's logo, colour, sidebar, font and menu, with a live preview.
 export function BrandingForm({ initial, name, canEdit }: { initial: Branding; name: string; canEdit: boolean }) {
   const [b, setB] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -135,6 +136,30 @@ export function BrandingForm({ initial, name, canEdit }: { initial: Branding; na
                 <span className="text-[13px] text-muted">Aa Bb 123</span>
               </button>
             ))}
+          </div>
+        </section>
+
+        <section className="card p-5">
+          <h2 className="text-[15px] font-semibold">Menu</h2>
+          <p className={hint}>Choose what this workspace sees in the menu. Hidden sections stay switched on in the background, so nothing stops working. Home and Settings always show.</p>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {NAV.filter((g) => g.key !== "home").map((g) => {
+              const on = !b.hidden.includes(g.key);
+              return (
+                <label key={g.key} className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 ${on ? "border-line bg-white" : "border-dashed border-line bg-surface"}`}>
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    disabled={!canEdit}
+                    onChange={(e) => set({ hidden: e.target.checked ? b.hidden.filter((k) => k !== g.key) : [...b.hidden, g.key] })}
+                    className="h-4 w-4 accent-[var(--color-brand)]"
+                  />
+                  <Icon name={g.icon} size={15} className={on ? "text-brand" : "text-faint"} />
+                  <span className={`text-[13px] font-medium ${on ? "text-navy" : "text-muted"}`}>{g.label}</span>
+                  {g.soon && <span className="ml-auto rounded-full bg-surface px-2 py-0.5 text-[10.5px] text-muted">Soon</span>}
+                </label>
+              );
+            })}
           </div>
         </section>
       </div>

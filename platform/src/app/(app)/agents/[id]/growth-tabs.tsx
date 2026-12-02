@@ -139,9 +139,9 @@ export function KnowledgeTab({ setterId, items, b, setBiz, ro }: { setterId: str
 
   return (
     <div className="flex flex-col gap-4">
-      <Block eyebrow="Step 1" title="Scan the clinic's website" text="Paste the website address. The AI reads the home page and the treatment, price, FAQ and about pages, then suggests the business details and answers. You check everything before the AI uses it.">
+      <Block eyebrow="Step 1" title="Scan your website" text="Paste the website address. The AI reads the home page and the services, price, FAQ and about pages, then suggests the business details and answers. You check everything before the AI uses it.">
         <div className="flex flex-wrap gap-2">
-          <input value={url} disabled={ro} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.yourclinic.co.uk" className={`${field} min-w-0 flex-[1_1_280px]`} />
+          <input value={url} disabled={ro} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.yourbusiness.co.uk" className={`${field} min-w-0 flex-[1_1_280px]`} />
           <button type="button" disabled={ro || scanning || !url.trim()} onClick={runScan} className="btn-primary inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 text-[13px] font-semibold disabled:opacity-50">
             <Icon name="globe" size={14} /> {scanning ? "Reading the site…" : "Scan website"}
           </button>
@@ -208,7 +208,7 @@ export function KnowledgeTab({ setterId, items, b, setBiz, ro }: { setterId: str
           <div className="grid gap-3 rounded-xl bg-surface p-4 sm:grid-cols-[1fr_1.4fr_auto] sm:items-end">
             <label className={label}>
               Question
-              <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={300} placeholder="Is there any downtime after lip filler?" className={field} />
+              <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={300} placeholder="Do you work with businesses outside London?" className={field} />
             </label>
             <label className={label}>
               Answer
@@ -237,7 +237,7 @@ export function KnowledgeTab({ setterId, items, b, setBiz, ro }: { setterId: str
 
       {!ro && (
         <Block eyebrow="From a document" title="Paste questions and answers" text={'Copy from a price list, aftercare sheet or FAQ document. Write each pair as "Q: …" and "A: …". They\'re added for you to check.'}>
-          <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={5} placeholder={"Q: How long does lip filler last?\nA: Usually 6 to 12 months.\nQ: Do you take deposits?\nA: Yes, £50, which comes off the treatment price."} className={area} />
+          <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={5} placeholder={"Q: How long does setup take?\nA: Usually about two weeks.\nQ: Do you take deposits?\nA: Yes, £50, which comes off the treatment price."} className={area} />
           <button
             type="button"
             disabled={pending || !parseQa(paste).length}
@@ -352,7 +352,7 @@ const PRESETS: { name: string; text: string; steps: JourneyStep[] }[] = [
   },
   {
     name: "Gentle",
-    text: "Fewer, spaced-out messages for high-value treatments.",
+    text: "Fewer, spaced-out messages for high-value services.",
     steps: [
       { day: 2, action: "message" },
       { day: 6, action: "email" },
@@ -460,12 +460,10 @@ export function JourneyTab({ r, set, ro }: { r: SetterRules; set: (p: Partial<Se
 // ---------------------------------------------------------------- Reviews, rebooking, missed calls, revenue
 
 const REBOOK_PRESETS: RebookItem[] = [
-  { treatment: "Toxin treatment", days: 90 },
-  { treatment: "Lip filler", days: 180 },
-  { treatment: "Cheek filler", days: 270 },
-  { treatment: "Skin booster", days: 30 },
-  { treatment: "HydraFacial", days: 30 },
-  { treatment: "Chemical peel", days: 28 },
+  { treatment: "Monthly check-in", days: 30 },
+  { treatment: "Quarterly review", days: 90 },
+  { treatment: "Six-month follow-up", days: 180 },
+  { treatment: "Annual renewal", days: 365 },
 ];
 
 export function RetentionTab({ r, set, b, setBiz, ro }: { r: SetterRules; set: (p: Partial<SetterRules>) => void; b: SetterBusiness; setBiz: (p: Partial<SetterBusiness>) => void; ro: boolean }) {
@@ -497,12 +495,12 @@ export function RetentionTab({ r, set, b, setBiz, ro }: { r: SetterRules; set: (
         </div>
       </Block>
 
-      <Block eyebrow="Retention" title="Rebooking reminders" text="When a client is due again, the AI messages them to book. Each treatment has its own timing; anything else uses the default.">
+      <Block eyebrow="Retention" title="Rebooking reminders" text="When a client is due again, the AI messages them to book. Each service has its own timing; anything else uses the default.">
         <Toggle on={r.rebookOn} disabled={ro} onChange={(v) => set({ rebookOn: v })} title="Remind clients when they're due again" text="Starts a short conversation (up to 2 follow-ups). Booking goes into the GHL calendar as usual." />
         <div className="flex flex-col gap-2">
           {items.map((it, i) => (
             <div key={i} className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2.5 ring-1 ring-line">
-              <input value={it.treatment} disabled={ro} onChange={(e) => set({ rebookItems: items.map((x, j) => (j === i ? { ...x, treatment: e.target.value.slice(0, 60) } : x)) })} placeholder="Treatment" className="field h-9 min-w-0 flex-[1_1_200px] text-[13px]" />
+              <input value={it.treatment} disabled={ro} onChange={(e) => set({ rebookItems: items.map((x, j) => (j === i ? { ...x, treatment: e.target.value.slice(0, 60) } : x)) })} placeholder="Service" className="field h-9 min-w-0 flex-[1_1_200px] text-[13px]" />
               <span className="text-[12.5px] text-muted">due again after</span>
               <input type="number" min={7} max={730} value={it.days} disabled={ro} onChange={(e) => set({ rebookItems: items.map((x, j) => (j === i ? { ...x, days: Number(e.target.value) || 90 } : x)) })} className="field h-9 w-[80px] text-center font-mono text-[13px]" />
               <span className="text-[12.5px] text-muted">days</span>
@@ -516,7 +514,7 @@ export function RetentionTab({ r, set, b, setBiz, ro }: { r: SetterRules; set: (
           {!ro && (
             <div className="flex flex-wrap gap-2">
               <button type="button" disabled={items.length >= 20} onClick={() => set({ rebookItems: [...items, { treatment: "", days: 90 }] })} className="btn-ghost inline-flex min-h-9 items-center gap-1.5 rounded-xl px-3 text-[12.5px] font-semibold">
-                <Icon name="plus" size={13} /> Add a treatment
+                <Icon name="plus" size={13} /> Add a service
               </button>
               {items.length === 0 && (
                 <button type="button" onClick={() => set({ rebookItems: REBOOK_PRESETS })} className="btn-ghost inline-flex min-h-9 items-center gap-1.5 rounded-xl px-3 text-[12.5px] font-semibold">
@@ -530,13 +528,13 @@ export function RetentionTab({ r, set, b, setBiz, ro }: { r: SetterRules; set: (
           Anything else is due after (days)
           <input type="number" min={7} max={730} value={r.rebookDays} disabled={ro} onChange={(e) => set({ rebookDays: Number(e.target.value) || 90 })} className={field} />
         </label>
-        <p className={hint}>The treatment comes from the appointment status workflow (custom data treatment), or what the AI learnt in the conversation.</p>
+        <p className={hint}>The service comes from the appointment, or what the AI learnt in the conversation.</p>
       </Block>
 
       <Block eyebrow="Prove it" title="Revenue and guarantee" text="Used on Results and Revenue. GHL can send each appointment's value (custom data value); if it doesn't, this average is used.">
         <div className="grid gap-4 sm:grid-cols-4">
           <label className={label}>
-            Average treatment value
+            Average sale value
             <input type="number" min={0} value={b.avgValue || ""} disabled={ro} onChange={(e) => setBiz({ avgValue: Number(e.target.value) || 0 })} placeholder="250" className={field} />
           </label>
           <label className={label}>
@@ -574,7 +572,7 @@ export function VoiceTab({ r, set, ro, setterId, calls = [] }: { r: SetterRules;
     setStatus({ ready: Boolean(res.ready) });
   };
   const modes: [SetterRules["voiceMode"], string, string][] = [
-    ["off", "Off", "Calls ring the clinic as normal."],
+    ["off", "Off", "Calls ring the business as normal."],
     ["missed", "Missed calls only", "The AI answers when nobody picks up."],
     ["after_hours", "Out of hours", "The AI answers outside opening hours."],
     ["all_day", "All day", "The AI answers every call and transfers when needed."],
@@ -616,7 +614,7 @@ export function VoiceTab({ r, set, ro, setterId, calls = [] }: { r: SetterRules;
           <label className={label}>
             Transfer calls to
             <input value={r.voiceTransfer} disabled={ro} onChange={(e) => set({ voiceTransfer: e.target.value })} placeholder="+44 20 7946 0000" className={field} />
-            <span className={hint}>The clinic or setter phone that should ring.</span>
+            <span className={hint}>The business or team phone that should ring.</span>
           </label>
           <label className={label}>
             Voice provider

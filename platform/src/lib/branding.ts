@@ -2,7 +2,7 @@
 
 export type FontKey = "geist" | "inter" | "poppins" | "montserrat" | "dm_sans" | "manrope" | "nunito" | "lato";
 export type SidebarStyle = "colour" | "dark";
-export type Branding = { logo: string | null; color: string | null; sidebar: SidebarStyle; font: FontKey };
+export type Branding = { logo: string | null; color: string | null; sidebar: SidebarStyle; font: FontKey; hidden: string[] };
 
 export const DEFAULT_COLOR = "#0a5fe3";
 
@@ -41,6 +41,8 @@ export function cleanBranding(raw: unknown): Branding {
     color: color === DEFAULT_COLOR ? null : color,
     sidebar: o.sidebar === "dark" ? "dark" : "colour",
     font: FONTS.some((f) => f.id === o.font) ? (o.font as FontKey) : "geist",
+    // Menu sections this workspace has chosen to hide (Home and Settings always show).
+    hidden: Array.isArray(o.hidden) ? [...new Set(o.hidden.filter((k): k is string => typeof k === "string" && /^[a-z_-]{2,30}$/.test(k) && k !== "home"))].slice(0, 25) : [],
   };
 }
 

@@ -30,7 +30,7 @@ function said(r: { error?: string; ok?: string }) {
   else if (r.ok) notify(r.ok);
 }
 
-export function Connections({ me, canManage, conns, ready }: { me: string; canManage: boolean; conns: ConnView[]; ready: { google: boolean; microsoft: boolean } }) {
+export function Connections({ me, canManage, conns, ready }: { me: string; canManage: boolean; conns: ConnView[]; ready: { google: boolean; microsoft: boolean; calendly?: boolean } }) {
   const [pending, start] = useTransition();
   const [token, setToken] = useState("");
   const [showToken, setShowToken] = useState(false);
@@ -72,7 +72,14 @@ export function Connections({ me, canManage, conns, ready }: { me: string; canMa
                       </button>
                     </div>
                   ) : (
-                    <button type="button" onClick={() => setShowToken(true)} className="btn-primary inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-[13.5px] font-semibold"><Icon name="plus" size={14} /> Connect Calendly</button>
+                    <div className="flex flex-col gap-2">
+                      {ready.calendly ? (
+                        <a href="/api/calendar/oauth/calendly/start" className="btn-primary inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-[13.5px] font-semibold"><Icon name="plus" size={14} /> Sign in with Calendly</a>
+                      ) : null}
+                      <button type="button" onClick={() => setShowToken(true)} className={`${ready.calendly ? "text-[12.5px] font-medium text-muted hover:text-brand" : "btn-primary inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-[13.5px] font-semibold"}`}>
+                        {ready.calendly ? "Or connect with a Calendly token" : <><Icon name="plus" size={14} /> Connect Calendly</>}
+                      </button>
+                    </div>
                   )
                 ) : off ? (
                   <div className="rounded-xl bg-surface px-3 py-2.5 text-[12.5px] text-muted">Waiting for setup: the {p === "google" ? "Google" : "Microsoft"} keys need adding in Netlify (see the deploy guide).</div>

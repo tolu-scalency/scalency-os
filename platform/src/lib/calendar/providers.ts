@@ -8,11 +8,12 @@ import type { Provider } from "./types";
 //
 // Google and Microsoft: each person signs in with OAuth once; we keep an encrypted refresh
 // token and use it to read busy times and write bookings (with a Meet or Teams link).
-// Calendly: each person pastes a personal access token; we import their Calendly bookings
-// every few minutes so they show in Scalency, block those times and start workflows.
+// Calendly: each person signs in with Calendly (or, as a fallback, pastes a personal access
+// token); we import their Calendly bookings every few minutes so they show in Scalency, block
+// those times and start workflows.
 //
 // Keys (Netlify, never in code): GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
-// MICROSOFT_CLIENT_ID, MICROSOFT_CLIENT_SECRET.
+// MICROSOFT_CLIENT_ID, MICROSOFT_CLIENT_SECRET, CALENDLY_CLIENT_ID, CALENDLY_CLIENT_SECRET.
 
 export const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://os.scalency.us";
 
@@ -39,14 +40,26 @@ export function providerReady(p: Provider) {
   return true;
 }
 
-export function redirectUri(p: "google" | "microsoft") {
+/** Whether "Sign in with Calendly" is set up (otherwise people paste a token). */
+export function calendlySignInReady() {
+  return Boolean(process.env.CALENDLY_CLIENT_ID && process.env.CALENDLY_CLIENT_SECRET);
+}
+
+export type OAuthProvider = "google" | "microsoft" | "calendly";
+
+export function redirectUri(p: OAuthProvider) {
   return `${APP_URL}/api/calendar/oauth/${p}/callback`;
 }
 
 const GOOGLE_SCOPES = ["openid", "email", "https://www.googleapis.com/auth/calendar.events", "https://www.googleapis.com/auth/calendar.freebusy"];
 const MS_SCOPES = ["offline_access", "openid", "email", "User.Read", "Calendars.ReadWrite"];
 
-export function authUrl(p: "google" | "microsoft", state: string) {
+export function authUrl(p: OAuthProvider, state: string) {
+  if (p === "calendly") {
+    const u = new URL("https://auth.calendly.com/oauth/authorize");
+    u.search = new URLSearchParams({ client_id: process.env.CALENDLY_CLIENT_ID ?? "", response_type: "code", redirect_uri: redirectUri("calendly"), state }).toString();
+    return u.toString();
+  }
   if (p === "google") {
     const u = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     u.search = new URLSearchParams({
@@ -76,12 +89,14 @@ export function authUrl(p: "google" | "microsoft", state: string) {
 
 type TokenReply = { access_token?: string; refresh_token?: string; expires_in?: number; id_token?: string; error?: string; error_description?: string };
 
-async function tokenCall(p: "google" | "microsoft", body: Record<string, string>): Promise<TokenReply> {
-  const url = p === "google" ? "https://oauth2.googleapis.com/token" : "https://login.microsoftonline.com/common/oauth2/v2.0/token";
+async function tokenCall(p: OAuthProvider, body: Record<string, string>): Promise<TokenReply> {
+  const url = p === "google" ? "https://oauth2.googleapis.com/token" : p === "calendly" ? "https://auth.calendly.com/oauth/token" : "https://login.microsoftonline.com/common/oauth2/v2.0/token";
   const creds: Record<string, string> =
     p === "google"
       ? { client_id: process.env.GOOGLE_CLIENT_ID ?? "", client_secret: process.env.GOOGLE_CLIENT_SECRET ?? "" }
-      : { client_id: process.env.MICROSOFT_CLIENT_ID ?? "", client_secret: process.env.MICROSOFT_CLIENT_SECRET ?? "", scope: MS_SCOPES.join(" ") };
+      : p === "calendly"
+        ? { client_id: process.env.CALENDLY_CLIENT_ID ?? "", client_secret: process.env.CALENDLY_CLIENT_SECRET ?? "" }
+        : { client_id: process.env.MICROSOFT_CLIENT_ID ?? "", client_secret: process.env.MICROSOFT_CLIENT_SECRET ?? "", scope: MS_SCOPES.join(" ") };
   const r = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -101,9 +116,13 @@ function emailFromIdToken(idToken: string | undefined) {
 }
 
 /** Swaps the sign-in code for tokens and the person's email. */
-export async function exchangeCode(p: "google" | "microsoft", code: string) {
+export async function exchangeCode(p: OAuthProvider, code: string) {
   const t = await tokenCall(p, { code, redirect_uri: redirectUri(p), grant_type: "authorization_code" });
   if (!t.access_token) throw new Error(t.error_description || t.error || "The sign-in didn't complete.");
+  if (p === "calendly") {
+    const me = await calendlyMe(t.access_token);
+    return { access: t.access_token, refresh: t.refresh_token ?? null, expiresAt: new Date(Date.now() + (t.expires_in ?? 7200) * 1000).toISOString(), email: me.email, user: me.uri };
+  }
   let email = emailFromIdToken(t.id_token);
   if (p === "microsoft" && !email) {
     const me = await fetch("https://graph.microsoft.com/v1.0/me", { headers: { authorization: `Bearer ${t.access_token}` } }).then((r) => r.json()).catch(() => ({}));
@@ -114,12 +133,14 @@ export async function exchangeCode(p: "google" | "microsoft", code: string) {
     refresh: t.refresh_token ?? null,
     expiresAt: new Date(Date.now() + (t.expires_in ?? 3600) * 1000).toISOString(),
     email,
+    user: "primary",
   };
 }
 
 /** A working access token for a connection, refreshing it when it's about to expire. */
 export async function accessToken(admin: SupabaseClient, c: Connection): Promise<string> {
-  if (c.provider === "calendly") return open(c.token_sealed);
+  // A pasted Calendly token doesn't expire; a Calendly sign-in refreshes like the others.
+  if (c.provider === "calendly" && !c.refresh_sealed) return open(c.token_sealed);
   const fresh = c.expires_at && Date.parse(c.expires_at) - Date.now() > 120_000;
   if (fresh) return open(c.token_sealed);
   if (!c.refresh_sealed) throw new Error("Reconnect this calendar.");
@@ -294,8 +315,9 @@ type CalendlyInvitee = {
 };
 
 /** Calendly bookings for the connected person, from yesterday to 60 days ahead (active and cancelled). */
-export async function calendlyBookings(c: Connection): Promise<CalendlyBooking[]> {
-  const token = open(c.token_sealed);
+export async function calendlyBookings(c: Connection, admin?: SupabaseClient): Promise<CalendlyBooking[]> {
+  // Signed-in Calendly connections expire after two hours, so get a fresh token first.
+  const token = admin && c.refresh_sealed ? await accessToken(admin, c) : open(c.token_sealed);
   const out: CalendlyBooking[] = [];
   for (const status of ["active", "canceled"] as const) {
     const u = new URL("https://api.calendly.com/scheduled_events");

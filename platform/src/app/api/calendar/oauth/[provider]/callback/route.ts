@@ -4,7 +4,7 @@ import { getWorkspace } from "@/lib/data";
 import { exchangeCode } from "@/lib/calendar/providers";
 import { seal } from "@/lib/secret-box";
 
-// Google or Microsoft sends the person back here after they allow access.
+// Google, Microsoft or Calendly sends the person back here after they allow access.
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +18,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ provider: s
     r.cookies.delete({ name: "scalency_cal_oauth", path: "/api/calendar/oauth" });
     return r;
   };
-  if (provider !== "google" && provider !== "microsoft") return fail("unknown");
+  if (provider !== "google" && provider !== "microsoft" && provider !== "calendly") return fail("unknown");
   const cookie = request.headers.get("cookie")?.match(/(?:^|;\s*)scalency_cal_oauth=([^;]+)/)?.[1] ?? "";
   const [state, accountId, forProvider] = decodeURIComponent(cookie).split(".");
   if (!state || state !== url.searchParams.get("state") || forProvider !== provider) return fail("state");
@@ -39,12 +39,13 @@ export async function GET(request: Request, ctx: { params: Promise<{ provider: s
         user_id: ws.userId,
         provider,
         account_email: t.email,
-        external_user: "primary",
+        external_user: t.user,
         token_sealed: seal(t.access),
         refresh_sealed: seal(t.refresh),
         expires_at: t.expiresAt,
         status: "connected",
         last_error: null,
+        ...(provider === "calendly" ? { check_conflicts: true, add_bookings: false } : {}),
       },
       { onConflict: "account_id,user_id,provider" },
     );

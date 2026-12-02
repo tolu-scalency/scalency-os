@@ -37,6 +37,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         permissions: ws.account.permissions,
         testMode: test,
         logo: ws.account.branding.logo,
+        hiddenNav: ws.account.branding.hidden,
       }}
     >
       {children}
