@@ -69,6 +69,8 @@ export function brandStyle(b: Branding): Record<string, string> {
     style["--color-brand-3"] = three;
     style["--color-sky"] = two;
     style["--color-turquoise"] = three;
+    style["--color-chip"] = shade(c, 0.9);
+    style["--color-tint"] = shade(c, 0.95);
     style["--gradient"] = `linear-gradient(90deg, ${three} 0%, ${two} 50%, ${c} 100%)`;
   }
   style["--font-sans"] = `var(--font-${b.font.replace("_", "-")}), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;

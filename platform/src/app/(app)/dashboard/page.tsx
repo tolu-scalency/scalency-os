@@ -112,7 +112,7 @@ async function Home() {
                 <p className="text-[13px] text-muted">{doneCount} of {steps.length} done</p>
               </div>
               <div className="h-2 w-40 overflow-hidden rounded-full bg-surface">
-                <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
+                <div className="h-full rounded-full bg-brand-grad transition-all" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
               </div>
             </div>
             <div className="grid sm:grid-cols-3">
@@ -170,7 +170,7 @@ async function Home() {
             {days.map((r, i) => (
               <div key={r.day} className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5" title={`${r.day}: ${r.count}`}>
                 <span className="text-[10.5px] font-semibold tabular-nums text-muted opacity-0 transition-opacity group-hover:opacity-100">{r.count}</span>
-                <div className={`w-full rounded-[6px] ${i === days.length - 1 ? "bg-brand" : "bg-[#e4e7ec] group-hover:bg-[#cfd4dc]"}`} style={{ height: `${Math.max(r.count ? 6 : 3, (r.count / max) * 100)}%` }} />
+                <div className={`w-full rounded-[6px] ${i === days.length - 1 ? "bg-brand-grad" : "bg-[#e4e7ec] group-hover:bg-[#cfd4dc]"}`} style={{ height: `${Math.max(r.count ? 6 : 3, (r.count / max) * 100)}%` }} />
                 <span className="text-[10px] text-faint">{Number(r.day.slice(8))}</span>
               </div>
             ))}

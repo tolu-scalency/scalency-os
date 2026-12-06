@@ -19,8 +19,8 @@
   --color-ink: #0c111b;
   --color-muted: #5f6b7a;
   --color-faint: #98a2b3;
-  --color-tint: #f5f7fa;
-  --color-chip: #f1f3f6;
+  --color-tint: #f5f8fd;
+  --color-chip: #edf3fd;
   --color-surface: #f6f7f9;
   --color-canvas: #f4f5f7;
   --color-line: #eaecf0;
@@ -108,12 +108,12 @@ body {
 
 /* Primary button: the logo gradient, with a gentle lift on hover. */
 @utility btn-primary {
-  background: var(--color-brand);
+  background: linear-gradient(135deg, var(--color-brand) 0%, var(--color-brand-2) 140%);
   color: #ffffff;
   border: 1px solid var(--color-brand);
   transition: background-color 0.15s ease;
   &:hover {
-    background: var(--color-brand-dark);
+    background: linear-gradient(135deg, var(--color-brand-dark) 0%, var(--color-brand) 140%);
     border-color: var(--color-brand-dark);
   }
   &:disabled {
@@ -155,21 +155,21 @@ body {
   }
 }
 
-/* Icon tiles: one calm, neutral look (white square, hairline border, dark icon) so screens stay quiet. */
+/* Icon tiles: white square, hairline border, icon in the workspace's colour. */
 @utility tile {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  color: #344054;
+  color: var(--color-brand);
   background: #ffffff;
   border: 1px solid var(--color-line);
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
 }
-@utility tile-violet { color: #344054; }
-@utility tile-orange { color: #344054; }
+@utility tile-violet { color: #5b4fd6; }
+@utility tile-orange { color: #c2610c; }
 @utility tile-green { color: #067647; }
-@utility tile-pink { color: #344054; }
+@utility tile-pink { color: #b0306f; }
 @utility tile-red { color: #b42318; }
 @utility tile-grey { color: #475467; }
 
@@ -329,3 +329,14 @@ html {
   scrollbar-width: thin;
   scrollbar-color: #d5d9e0 transparent;
 }
+
+/* The Scalency gradient, used sparingly for highlights (today's bar, progress, the live lead count). */
+@utility bg-brand-grad {
+  background: linear-gradient(180deg, var(--color-brand-2) 0%, var(--color-brand) 100%);
+}
+
+/* Anything you can click shows the hand cursor. */
+button:not(:disabled), [role="button"], [role="tab"], summary, select, label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) {
+  cursor: pointer;
+}
+button:disabled { cursor: not-allowed; }

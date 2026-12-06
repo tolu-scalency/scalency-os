@@ -138,3 +138,9 @@
 .ai-feed{animation:ai-feed 26s linear infinite}
 .ai-feed:hover{animation-play-state:paused}
 @media (prefers-reduced-motion: reduce){.ai-pop,.ai-dot,.ai-float,.ai-scan,.ai-step,.ai-slide,.ai-wave,.ai-bar,.ai-fill,.ai-ticker,.ai-feed,.ai-strike::after{animation:none!important}.ai-caret,.site [data-type-words].typing::after{display:none}}
+
+/* A soft Scalency-blue glow behind the hero headline. */
+.site>section.dots:first-of-type{isolation:isolate}
+.site>section.dots:first-of-type::before{content:"";position:absolute;z-index:-1;left:50%;top:-80px;width:760px;height:520px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(47,168,235,.32),rgba(100,231,239,.18) 55%,transparent);filter:blur(30px);pointer-events:none;animation:heroGlow 9s ease-in-out infinite}
+@keyframes heroGlow{50%{transform:translateX(-46%) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.site>section.dots:first-of-type::before{animation:none}}
