@@ -29,6 +29,7 @@ const kinds: Record<string, { icon: IconName; tone: Tone }> = {
   "message.email": { icon: "mail", tone: "blue" },
   "message.sms": { icon: "phone", tone: "green" },
   "message.received": { icon: "inbox", tone: "orange" },
+  call: { icon: "phone", tone: "green" },
 };
 
 export default function ContactPage(props: PageProps<"/contacts/[id]">) {
@@ -46,14 +47,14 @@ function labelFor(key: string) {
   return key.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 }
 
-type Tab = "activity" | "answers" | "tasks";
+type Tab = "activity" | "answers" | "tasks" | "calls";
 
 async function ContactRecord({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { id: raw } = await params;
   const sp = await searchParams;
   const id = await fullId("contacts", raw);
   const ws = await getWorkspace();
-  const [c, workflows, names, allTags, customFields, submissions, appts] = await Promise.all([
+  const [c, workflows, names, allTags, customFields, submissions, appts, calls] = await Promise.all([
     getContactDetail(id, ws.account.id),
     listWorkflows(ws.account.id),
     memberNames(ws.account.id),
@@ -61,10 +62,11 @@ async function ContactRecord({ params, searchParams }: { params: Promise<{ id: s
     listCustomFields(ws.account.id),
     formAnswers(id, ws.account.id),
     appointmentsFor(id, ws.account.id),
+    callsFor(id, ws.account.id),
   ]);
   if (!c) notFound();
   const liveWorkflows = workflows.filter((w) => w.status === "active");
-  const tab: Tab = sp.tab === "answers" || sp.tab === "tasks" ? sp.tab : "activity";
+  const tab: Tab = sp.tab === "answers" || sp.tab === "tasks" || sp.tab === "calls" ? sp.tab : "activity";
   const href = (t: Tab) => `/contacts/${c.id}${t === "activity" ? "" : `?tab=${t}`}`;
 
   const stages = c.pipeline?.stages ?? [];
@@ -87,7 +89,7 @@ async function ContactRecord({ params, searchParams }: { params: Promise<{ id: s
               <p className="mt-0.5 text-[13px] text-muted">Added {timeAgo(c.createdAt).toLowerCase()}{c.source ? ` · ${c.source}` : ""}</p>
               <div className="mt-4 grid grid-cols-3 gap-2">
                 <QuickAction href={`/inbox?c=${c.id}`} icon="send" label="Message" />
-                <QuickAction href={c.phone ? `tel:${c.phone}` : undefined} icon="phone" label="Call" />
+                <QuickAction href={c.phone ? `/phone?to=${encodeURIComponent(c.phone)}&contact=${c.id}` : undefined} icon="phone" label="Call" />
                 <QuickAction href={c.email ? `mailto:${c.email}` : undefined} icon="mail" label="Email" />
               </div>
               <dl className="mt-4 flex flex-col gap-2.5 text-[13.5px]">
@@ -276,6 +278,7 @@ async function ContactRecord({ params, searchParams }: { params: Promise<{ id: s
             <TabLink href={href("activity")} on={tab === "activity"} label="Activity" />
             <TabLink href={href("answers")} on={tab === "answers"} label="Form answers" count={submissions.length} />
             <TabLink href={href("tasks")} on={tab === "tasks"} label="Tasks" count={openTasks} />
+            <TabLink href={href("calls")} on={tab === "calls"} label="Calls" count={calls.length} />
           </nav>
 
           <div className="p-5">
@@ -340,6 +343,28 @@ async function ContactRecord({ params, searchParams }: { params: Promise<{ id: s
                 </div>
               ))}
 
+            {tab === "calls" &&
+              (calls.length === 0 ? (
+                <p className="py-2 text-[13.5px] text-muted">No calls yet. Use Call on the left to ring them from Scalency.</p>
+              ) : (
+                <ul className="flex flex-col gap-3">
+                  {calls.map((k) => (
+                    <li key={k.id} className="rounded-xl border border-line p-3">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <Icon name="phone" size={14} className={k.missed ? "text-bad" : "text-brand"} />
+                        <span className="text-[13.5px] font-semibold">{k.label}</span>
+                        {k.outcome && <span className="rounded-full bg-chip px-2 py-0.5 text-[11px] font-semibold text-brand">{k.outcome}</span>}
+                        {k.practice && <span className="rounded-full bg-warn-bg px-2 py-0.5 text-[11px] font-semibold text-warn">Practice</span>}
+                        <span className="ml-auto text-[12px] text-faint">{k.when}</span>
+                      </div>
+                      <p className="mt-0.5 text-[12.5px] text-muted">{[k.by, k.length].filter(Boolean).join(" · ")}</p>
+                      {k.recording && <audio controls preload="none" src={k.recording} className="mt-2 h-9 w-full max-w-[420px]" />}
+                      {k.notes && <p className="mt-2 whitespace-pre-wrap rounded-lg bg-surface px-3 py-2 text-[12.5px]">{k.notes}</p>}
+                    </li>
+                  ))}
+                </ul>
+              ))}
+
             {tab === "tasks" && (
               <>
                 <ActionForm action={addTask} resetOnOk className="mb-3 flex flex-wrap gap-2">
@@ -366,6 +391,39 @@ const APPT_LOOK: Record<string, string> = {
   no_show: "bg-warn-bg text-warn",
   cancelled: "bg-bad-bg text-bad",
 };
+
+const CALL_OUTCOME: Record<string, string> = { booked: "Booked", interested: "Interested", call_back: "Call back", not_interested: "Not interested", voicemail: "Voicemail", wrong_number: "Wrong number", other: "Other" };
+
+/** Their calls, newest first, with recordings and notes. */
+async function callsFor(contactId: string, accountId: string) {
+  const supabase = await createClient();
+  const [{ data }, names] = await Promise.all([
+    supabase
+      .from("calls")
+      .select("id, direction, status, outcome, notes, duration_seconds, started_at, user_id, recording_path, provider")
+      .eq("account_id", accountId)
+      .eq("contact_id", contactId)
+      .order("started_at", { ascending: false })
+      .limit(30),
+    memberNames(accountId),
+  ]);
+  return (data ?? []).map((k) => {
+    const missed = ["missed", "no_answer", "busy", "failed"].includes(k.status as string);
+    const secs = (k.duration_seconds as number) ?? 0;
+    return {
+      id: k.id as string,
+      missed,
+      label: k.direction === "inbound" ? (missed ? "Missed call" : "Incoming call") : missed ? "Not answered" : "Outgoing call",
+      outcome: k.outcome ? (CALL_OUTCOME[k.outcome as string] ?? null) : null,
+      notes: (k.notes as string) ?? "",
+      by: k.user_id ? (names[k.user_id as string] ?? "Teammate") : null,
+      length: secs ? (secs >= 60 ? `${Math.floor(secs / 60)}m ${secs % 60}s` : `${secs}s`) : null,
+      when: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(k.started_at as string)),
+      recording: k.recording_path ? `/api/phone/recordings/${k.id}` : null,
+      practice: k.provider === "practice",
+    };
+  });
+}
 
 /** Their appointments: upcoming first, then the most recent past ones. */
 async function appointmentsFor(contactId: string, accountId: string) {

@@ -14,7 +14,6 @@ const S = (slug: string) => `/soon/${slug}`;
 
 export const SOON_PAGES: SoonPage[] = [
   // Inbox
-  { slug: "calls", group: "inbox", icon: "phone", title: "Phone calls", tagline: "Make and take calls in the browser, recorded on the contact.", bullets: ["Click to call any contact", "Call recordings and notes", "Missed-call text back"] },
   { slug: "whatsapp", group: "inbox", icon: "inbox", title: "WhatsApp", tagline: "WhatsApp conversations next to email and texts.", bullets: ["One thread per person", "Templates for first messages", "Workflows can send WhatsApp"] },
   { slug: "social-dms", group: "inbox", icon: "inbox", title: "Social messages", tagline: "Facebook, Instagram and Google messages in the inbox.", bullets: ["Reply without leaving Scalency", "Leads created automatically", "Assign threads to the team"] },
   // Calendar
@@ -93,7 +92,7 @@ export const NAV: NavGroup[] = [
     label: "Inbox",
     icon: "inbox",
     href: "/inbox",
-    links: [{ label: "Conversations", href: "/inbox" }, { label: "Team chat", href: "/chat" }, ...soonLinks("inbox")],
+    links: [{ label: "Conversations", href: "/inbox" }, { label: "Phone", href: "/phone" }, { label: "Phone numbers", href: "/phone/numbers" }, { label: "Team chat", href: "/chat" }, ...soonLinks("inbox")],
   },
   { key: "tasks", label: "Tasks", icon: "tasks", href: "/tasks" },
   {
@@ -247,7 +246,7 @@ export const PAGE_PERM: Record<string, Permission> = {
   "/settings/integrations": "settings.manage",
   "/settings/billing": "settings.manage",
   "/settings/notifications": "settings.manage",
-  "/soon/calls": "calls.make",
+  "/phone": "calls.make",
   "/soon/import": "contacts.import",
 };
 

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/shell/app-shell";
-import { getWorkspace, initialsOf, leadsThisWeek, myPendingInvites } from "@/lib/data";
+import { can, getWorkspace, initialsOf, leadsThisWeek, myPendingInvites } from "@/lib/data";
+import { PhoneProvider, type PhoneLine } from "@/components/phone/phone-provider";
+import { callsLive } from "@/lib/phone/telnyx";
 import { createClient } from "@/lib/supabase/server";
 import { brandStyle } from "@/lib/branding";
 import { fontVariables } from "@/lib/fonts";
@@ -17,11 +19,12 @@ export async function generateMetadata(): Promise<Metadata> {
 // with its data before it's shown, so screens arrive complete rather than as empty outlines.
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ws = await getWorkspace();
-  const [leads, invites, test] = await Promise.all([leadsThisWeek(ws.account.id), myPendingInvites(), testInbox(ws.account.id, ws.account.testMode)]);
+  const [leads, invites, test, lines] = await Promise.all([leadsThisWeek(ws.account.id), myPendingInvites(), testInbox(ws.account.id, ws.account.testMode), phoneLines(ws.account.id)]);
   const name = ws.fullName ?? ws.firstName;
   const look = brandStyle(ws.account.branding);
   return (
     <div className={fontVariables} style={{ ...look, fontFamily: "var(--font-sans)" } as React.CSSProperties}>
+    <PhoneProvider canCall={can(ws, "calls.make")} live={callsLive()} lines={lines}>
     <AppShell
       user={{
         name,
@@ -42,6 +45,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     >
       {children}
     </AppShell>
+    </PhoneProvider>
     </div>
   );
 }
@@ -52,4 +56,11 @@ async function testInbox(accountId: string, on: boolean) {
   const supabase = await createClient();
   const { data } = await supabase.from("accounts").select("test_email, test_phone").eq("id", accountId).maybeSingle();
   return { email: (data?.test_email as string | null) ?? null, phone: (data?.test_phone as string | null) ?? null };
+}
+
+/** The workspace's working numbers, for the browser phone. */
+async function phoneLines(accountId: string): Promise<PhoneLine[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("phone_numbers").select("id, number, label, provider").eq("account_id", accountId).eq("status", "active").order("created_at");
+  return (data ?? []).map((n) => ({ id: n.id as string, number: n.number as string, label: (n.label as string) ?? "", practice: n.provider === "practice" }));
 }
