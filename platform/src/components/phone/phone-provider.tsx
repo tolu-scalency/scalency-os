@@ -235,7 +235,7 @@ function CallCard({ a, onHangUp, onMute, onDigit, onClose }: { a: Active; onHang
 
   return (
     <div role="dialog" aria-label="Phone call" className="fixed bottom-5 right-5 z-[80] w-[320px] overflow-hidden rounded-2xl border border-line bg-white shadow-[0_20px_50px_rgba(11,36,71,.22)]">
-      <div className="bg-[linear-gradient(120deg,var(--color-navy),var(--color-brand))] p-4 text-white">
+      <div className="bg-navy p-4 text-white">
         <div className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-wider text-white/70">
           <span className={`h-2 w-2 rounded-full ${a.phase === "active" ? "bg-[#18C29C]" : a.phase === "ended" ? "bg-white/40" : "animate-pulse bg-turquoise"}`} />
           {a.inbound ? "Incoming" : "Outgoing"}

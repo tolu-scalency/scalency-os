@@ -297,7 +297,7 @@ export function FormEditor({
           <Link href="/forms" className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted hover:bg-surface" aria-label="Back to forms">
             <Icon name="arrowLeft" size={17} />
           </Link>
-          <span className="hidden items-center gap-1.5 rounded-lg bg-[linear-gradient(135deg,#0a3fa6,#0a5fe3_60%,#29b0f8)] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white sm:inline-flex">
+          <span className="hidden items-center gap-1.5 rounded-lg bg-navy px-2 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white sm:inline-flex">
             <Icon name="file" size={12} /> Form Studio
           </span>
           <input

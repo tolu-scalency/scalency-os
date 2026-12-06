@@ -8,6 +8,7 @@ import { ProductTour } from "@/components/home/product-tour";
 import { AskLauncher } from "@/components/home/ask-launcher";
 import { HomeMotion } from "@/components/home/home-motion";
 import { GrowthEngine } from "@/components/home/growth-engine";
+import { Suite, Wordmark } from "@/components/home/suite";
 import "@/components/home/home.css";
 import "@/components/home/hero.css";
 
@@ -50,7 +51,9 @@ export default function Home() {
       {ok && <AiShowcase />}
       {middle && <div dangerouslySetInnerHTML={{ __html: middle }} />}
       <HomeExtras />
+      {ok && <Suite />}
       {bottom && <div dangerouslySetInnerHTML={{ __html: bottom }} />}
+      {ok && <Wordmark />}
       <AskLauncher />
     </>
   );

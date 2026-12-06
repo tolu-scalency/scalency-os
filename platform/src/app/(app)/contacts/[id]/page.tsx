@@ -81,7 +81,7 @@ async function ContactRecord({ params, searchParams }: { params: Promise<{ id: s
       {/* Left: who they are */}
       <aside className="flex flex-col gap-4 lg:sticky lg:top-20">
         <section className="card overflow-hidden">
-          <div className="h-16 bg-[linear-gradient(120deg,var(--color-brand-3),var(--color-brand-2)_50%,var(--color-brand))]" />
+          <div className="h-16 bg-[linear-gradient(120deg,#f2f4f7,#e7eaef)]" />
           <div className="-mt-9 px-5 pb-5">
             <ContactEditor canDelete={can(ws, "contacts.delete")} contact={{ id: c.id, firstName: c.firstName, lastName: c.lastName, email: c.email ?? "", phone: c.phone ?? "" }}>
               <span className="tile h-[72px] w-[72px] rounded-[22px] text-[22px] font-semibold ring-4 ring-white">{c.initials}</span>
@@ -257,7 +257,7 @@ async function ContactRecord({ params, searchParams }: { params: Promise<{ id: s
                           title={on ? "Current stage" : `Move to ${s.name}`}
                           className={`group flex w-full flex-col gap-1.5 rounded-lg px-1 pb-1 pt-0.5 text-left transition ${on ? "" : "hover:bg-surface"}`}
                         >
-                          <span className={`h-1.5 w-full rounded-full ${on ? "bg-[linear-gradient(90deg,var(--color-brand-2),var(--color-brand))]" : past ? "bg-[#9cc4f5]" : "bg-line group-hover:bg-[#c9dcf6]"}`} />
+                          <span className={`h-1.5 w-full rounded-full ${on ? "bg-navy" : past ? "bg-[#98a2b3]" : "bg-line group-hover:bg-[#d0d5dd]"}`} />
                           <span className={`truncate px-0.5 text-[12.5px] ${on ? "font-semibold text-brand" : past ? "text-navy" : "text-muted"}`}>{s.name}</span>
                         </button>
                       </ActionForm>

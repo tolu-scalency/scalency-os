@@ -33,7 +33,7 @@ export function NavProgress() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-[2.5px]">
       <div
-        className="h-full bg-[linear-gradient(90deg,var(--color-brand-3),var(--color-brand-2),var(--color-brand))]"
+        className="h-full bg-brand"
         style={{
           width: state === "idle" ? "0%" : state === "loading" ? "82%" : "100%",
           opacity: state === "idle" ? 0 : 1,

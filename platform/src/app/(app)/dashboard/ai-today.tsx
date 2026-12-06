@@ -23,8 +23,8 @@ export async function AiToday({ accountId }: { accountId: string }) {
   ]);
   if (!setters) {
     return (
-      <Link href="/agents" className="group relative flex w-full basis-full items-center gap-4 overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,var(--color-brand-dark),var(--color-brand)_60%,var(--color-brand-2))] p-5 text-white shadow-[var(--shadow-card)] sm:p-6">
-        <span className="flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-white text-brand">
+      <Link href="/agents" className="group relative flex w-full basis-full items-center gap-4 overflow-hidden rounded-[16px] bg-navy p-5 text-white shadow-[var(--shadow-card)] sm:p-6">
+        <span className="flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-white/10 text-white">
           <Icon name="spark" size={22} />
         </span>
         <span className="min-w-0 flex-1">
@@ -53,26 +53,23 @@ export async function AiToday({ accountId }: { accountId: string }) {
     ["First reply, typical", secs(median), "/ai-results", "clock", "Speed to lead"],
   ];
   return (
-    <section className="relative w-full basis-full overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,var(--color-brand-dark),var(--color-brand)_60%,var(--color-brand-2))] p-4 text-white shadow-[var(--shadow-card)] sm:p-5">
-      <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-brand-3)_45%,transparent),transparent)]" />
-      <div className="relative mb-3 flex items-center gap-2 px-1">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--color-brand-3)]" />
-        <span className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/80">Your AI front desk</span>
-        <Link href="/command-centre" className="ml-auto text-[12.5px] font-semibold text-white hover:underline">
-          Command centre
+    <section className="card w-full basis-full p-5 sm:p-6">
+      <div className="mb-4 flex items-center gap-2">
+        <span className="h-2 w-2 animate-pulse rounded-full bg-[#12b76a]" />
+        <span className="text-[15px] font-semibold">Your AI front desk</span>
+        <Link href="/command-centre" className="btn-ghost ml-auto inline-flex h-8 items-center gap-1 rounded-[9px] px-2.5 text-[12.5px] font-medium">
+          Command centre <Icon name="arrowRight" size={13} />
         </Link>
       </div>
-      <div className="relative grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map(([k, v, href, icon, cta]) => (
-          <Link key={k} href={href} className="group flex items-center gap-3 rounded-xl bg-white/10 p-3.5 ring-1 ring-white/15 transition-colors hover:bg-white/15">
-            <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-white text-brand">
-              <Icon name={icon} size={18} />
+          <Link key={k} href={href} className="group flex flex-col gap-3 rounded-[12px] border border-line p-4 transition-colors hover:bg-surface">
+            <span className="flex items-center justify-between text-[12.5px] text-muted">
+              {k}
+              <Icon name={icon} size={15} className="text-faint" />
             </span>
-            <span className="min-w-0">
-              <span className="block font-mono text-[22px] font-semibold leading-none tracking-tight">{v}</span>
-              <span className="mt-1 block truncate text-[12px] text-white/80">{k}</span>
-              <span className="block truncate text-[11px] text-white/60 group-hover:text-white">{cta}</span>
-            </span>
+            <span className="text-[24px] font-semibold leading-none tracking-[-0.03em]">{v}</span>
+            <span className="truncate text-[11.5px] text-faint group-hover:text-navy">{cta}</span>
           </Link>
         ))}
       </div>

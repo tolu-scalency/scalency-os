@@ -45,20 +45,21 @@ export function Pill({ tone = "blue", mono = false, children }: { tone?: PillTon
   );
 }
 
+// Soft, neutral initials, like a contact card. A hint of colour only tells people apart.
 const avatarTone: Record<Tone, string> = {
-  blue: "from-sky to-brand",
-  violet: "from-[#a5b4fc] to-[#4f46e5]",
-  orange: "from-[#fdba74] to-[#ea580c]",
-  green: "from-[#6ee7b7] to-[#059669]",
-  pink: "from-[#f0abfc] to-[#c026d3]",
-  red: "from-[#fca5a5] to-[#dc2626]",
-  grey: "from-[#94a3b8] to-[#475569]",
+  blue: "bg-[#eef1f5] text-[#344054]",
+  violet: "bg-[#f0eff8] text-[#3e3a6b]",
+  orange: "bg-[#f8f1ea] text-[#6b4a2b]",
+  green: "bg-[#ecf5ef] text-[#245a3a]",
+  pink: "bg-[#f7eef4] text-[#6b2f55]",
+  red: "bg-[#f8eeee] text-[#7a2a2a]",
+  grey: "bg-[#eef0f3] text-[#475467]",
 };
 
 export function Avatar({ initials, tone = "blue", size = 36 }: { initials: string; tone?: Tone; size?: number }) {
   return (
     <span
-      className={`inline-flex flex-none items-center justify-center rounded-full bg-gradient-to-br font-semibold text-white ${avatarTone[tone]}`}
+      className={`inline-flex flex-none items-center justify-center rounded-full font-semibold ring-1 ring-black/[0.04] ${avatarTone[tone]}`}
       style={{ width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.34)) }}
       aria-hidden
     >
@@ -80,7 +81,7 @@ type ButtonProps = {
 
 /** A button, or a link styled as one when `href` is given. */
 export function Button({ children, href, variant = "secondary", icon, iconRight, size = "md", className = "", label }: ButtonProps) {
-  const base = `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-semibold ${
+  const base = `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[11px] font-semibold ${
     size === "sm" ? "min-h-9 px-3 text-[13px]" : "min-h-10 px-4 text-[13.5px]"
   }`;
   const look =
@@ -111,10 +112,10 @@ export function Button({ children, href, variant = "secondary", icon, iconRight,
 /** Title block at the top of each screen. */
 export function PageHeader({ title, subtitle, actions }: { eyebrow?: string; title: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[20px] font-semibold leading-tight tracking-[-0.02em]">{title}</h1>
-        {subtitle && <div className="mt-0.5 max-w-[680px] text-[13px] leading-snug text-muted">{subtitle}</div>}
+        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.025em]">{title}</h1>
+        {subtitle && <div className="mt-1 max-w-[640px] text-[14px] leading-relaxed text-muted">{subtitle}</div>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -123,7 +124,7 @@ export function PageHeader({ title, subtitle, actions }: { eyebrow?: string; tit
 
 /** The padded column every page sits in. */
 export function Page({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
-  return <main className={`fade-in mx-auto flex w-full flex-col gap-4 px-4 pb-10 pt-4 sm:px-6 sm:pt-5 ${wide ? "" : "max-w-[1600px]"}`}>{children}</main>;
+  return <main className={`fade-in mx-auto flex w-full flex-col gap-6 px-4 pb-14 pt-3 sm:px-8 sm:pt-4 ${wide ? "" : "max-w-[1440px]"}`}>{children}</main>;
 }
 
 /** Segmented control. Visual only for now. */

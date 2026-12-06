@@ -38,7 +38,7 @@ export function NumberCard({ n, manage }: { n: OwnedNumber; manage: boolean }) {
   return (
     <article className="card flex flex-col gap-3 p-4">
       <div className="flex items-start gap-3">
-        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${n.practice ? "bg-warn-bg text-warn" : "bg-[linear-gradient(135deg,var(--color-brand-2),var(--color-brand))] text-white"}`}>
+        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${n.practice ? "bg-warn-bg text-warn" : "border border-line bg-white text-[#344054]"}`}>
           <Icon name="phone" size={18} />
         </span>
         <div className="min-w-0 flex-1">

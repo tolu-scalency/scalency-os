@@ -51,7 +51,7 @@ export function Capacity({ setterId }: { setterId: string }) {
               const full = d.total ? 1 - d.free / d.total : 0;
               return (
                 <div key={d.date} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={`${d.date}: ${d.total - d.free} of ${d.total} taken`}>
-                  <div className="w-full rounded-t-md bg-[linear-gradient(180deg,var(--color-brand-2),var(--color-brand))]" style={{ height: `${Math.max(4, full * 100)}%`, opacity: d.total ? 1 : 0.2 }} />
+                  <div className="w-full rounded-t-md bg-[#cfd4dc]" style={{ height: `${Math.max(4, full * 100)}%`, opacity: d.total ? 1 : 0.2 }} />
                   <span className="text-[10px] text-faint">{day(d.date)}</span>
                 </div>
               );
