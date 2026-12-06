@@ -359,6 +359,15 @@ Migration `20261209090000_calendar` (SQL-18). Scalency's own calendar: booking p
 - A workflow's `trigger` can carry `filters` (a list of If / else conditions, same shape as `wf_condition` uses) and `filter_match` (`all` or `any`). `workflow_enrollment_filters`, a before-insert trigger on `workflow_enrollments`, drops the enrolment when the filters don't pass at that moment. Every trigger enrols through `enroll_contact`, so this covers them all.
 - `enroll_contact_by_hand(workflow, contact)`: adding someone by hand skips the filters (sets `scalency.by_hand` for the call).
 
+## Phone (20261216090000_phone_system.sql)
+
+Telnyx is the phone line behind the scenes; customers only see Scalency.
+
+- `phone_numbers`: numbers a workspace owns. `provider` is `telnyx` (real) or `practice` (free, can't ring). `status` pending (waiting for approval, e.g. UK address checks), active or released. `record_calls`, optional `forward_to` mobile. Members read; people with settings access can change label, recording and forwarding. Buying and releasing go through the server.
+- `calls`: every call made or received, with who placed it, `status`, `outcome`, `notes`, `duration_seconds` and `recording_path` (in the private `call-recordings` bucket, played through `/api/phone/recordings/[id]`). Members read; people with `calls.make` can write outcome and notes only. The server and the webhook (`/api/inbound/telnyx`) set everything else.
+- `phone_credentials`: each workspace's browser phone login on the phone line, so incoming calls only ring that workspace. Server only.
+- Test mode: real calls ring the workspace's test phone instead of the lead.
+
 ## Not in this version yet
 
 Team notifications settings (Slack), payments and the inbox screens. They'll be added as new migrations when we build those parts.
