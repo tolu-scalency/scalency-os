@@ -366,6 +366,7 @@ Telnyx is the phone line behind the scenes; customers only see Scalency.
 - `phone_numbers`: numbers a workspace owns. `provider` is `telnyx` (real) or `practice` (free, can't ring). `status` pending (waiting for approval, e.g. UK address checks), active or released. `record_calls`, optional `forward_to` mobile. Members read; people with settings access can change label, recording and forwarding. Buying and releasing go through the server.
 - `calls`: every call made or received, with who placed it, `status`, `outcome`, `notes`, `duration_seconds` and `recording_path` (in the private `call-recordings` bucket, played through `/api/phone/recordings/[id]`). Members read; people with `calls.make` can write outcome and notes only. The server and the webhook (`/api/inbound/telnyx`) set everything else.
 - `phone_credentials`: each workspace's browser phone login on the phone line, so incoming calls only ring that workspace. Server only.
+- `calls.record_requested` (SQL-29): the dialler's "Record this call" choice (null means use the number's setting). `calls.recording_on`: recording right now; changed with Record / Stop in the call window.
 - Test mode: real calls ring the workspace's test phone instead of the lead.
 
 ## Not in this version yet

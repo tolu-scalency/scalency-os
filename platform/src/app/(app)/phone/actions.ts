@@ -7,6 +7,7 @@ import { isPlatformAdmin } from "@/lib/deliver";
 import { normalisePhone } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/server";
 import {
+  callAction,
   callsLive,
   COUNTRIES,
   createCredential,
@@ -142,7 +143,7 @@ export async function releasePhoneNumber(id: string): Promise<Result> {
 export type StartedCall = { error?: string; id?: string; mode?: "live" | "practice"; dial?: string; from?: string; state?: string; testCall?: boolean };
 
 /** Saves the call first, then tells the browser what to dial. In test mode it rings the workspace's test phone instead of the lead. */
-export async function startCall(input: { to: string; numberId: string; contactId?: string | null }): Promise<StartedCall> {
+export async function startCall(input: { to: string; numberId: string; contactId?: string | null; record?: boolean | null }): Promise<StartedCall> {
   const ws = await getWorkspace();
   if (!can(ws, "calls.make")) return { error: NO_CALLS };
   const admin = adminClient();
@@ -187,11 +188,34 @@ export async function startCall(input: { to: string; numberId: string; contactId
       status: practice ? "practice" : "starting",
       test_call: testCall,
       provider: practice ? "practice" : "telnyx",
+      record_requested: typeof input.record === "boolean" ? input.record : null,
     })
     .select("id")
     .single();
   if (error || !row) return { error: "We couldn't start the call. Please try again." };
   return { id: row.id as string, mode: practice ? "practice" : "live", dial, from: line.number as string, state: encodeState(row.id as string), testCall };
+}
+
+/** Starts or stops recording during a call (the Record button in the call window). */
+export async function setCallRecording(id: string, on: boolean): Promise<{ error?: string; on?: boolean }> {
+  const ws = await getWorkspace();
+  if (!can(ws, "calls.make")) return { error: NO_CALLS };
+  const admin = adminClient();
+  if (!admin) return { error: "The server isn't set up yet." };
+  const { data: call } = await admin.from("calls").select("id, provider, provider_call_id, ended_at, answered_at").eq("id", id).eq("account_id", ws.account.id).maybeSingle();
+  if (!call || call.ended_at) return { error: "That call has ended." };
+  if (call.provider === "telnyx") {
+    // Before the call is answered, just remember the choice: the webhook starts recording on answer.
+    if (call.answered_at && call.provider_call_id) {
+      try {
+        await callAction(call.provider_call_id as string, on ? "record_start" : "record_stop", on ? { format: "mp3", channels: "dual", client_state: encodeState(id) } : {});
+      } catch (e) {
+        return { error: `The phone line didn't ${on ? "start" : "stop"} recording: ${(e as Error).message}` };
+      }
+    }
+  }
+  await admin.from("calls").update({ recording_on: on, record_requested: on }).eq("id", id);
+  return { on };
 }
 
 /** Practice calls end here (real calls are finished by the phone line's webhook). */

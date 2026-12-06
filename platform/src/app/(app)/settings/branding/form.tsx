@@ -51,12 +51,12 @@ export function BrandingForm({ initial, name, canEdit }: { initial: Branding; na
           <h2 className="text-[15px] font-semibold">Logo</h2>
           <p className={hint}>Shown at the top of the menu for everyone in this workspace, instead of the workspace name. A wide logo with a see-through background works best.</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <div className={`grid h-14 w-44 place-items-center rounded-lg border ${b.sidebar === "dark" ? "border-transparent bg-[#11151d]" : "border-line bg-[#fbfbfc]"}`}>
+            <div className={`grid h-14 w-44 place-items-center rounded-lg border ${b.sidebar === "dark" ? "border-transparent bg-[#11151d]" : b.sidebar === "colour" ? "sidebar-blue border-transparent" : "border-line bg-[#fbfbfc]"}`}>
               {b.logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={b.logo} alt="Logo" className="max-h-9 max-w-[150px] object-contain" />
               ) : (
-                <span className={`truncate px-2 text-[14px] font-bold ${b.sidebar === "dark" ? "text-white" : "text-navy"}`}>{name}</span>
+                <span className={`truncate px-2 text-[14px] font-bold ${b.sidebar === "light" ? "text-navy" : "text-white"}`}>{name}</span>
               )}
             </div>
             {canEdit && (
@@ -110,9 +110,9 @@ export function BrandingForm({ initial, name, canEdit }: { initial: Branding; na
           <div className="mt-5">
             <div className={label}>Menu style</div>
             <div className="mt-2 inline-flex rounded-lg border border-line bg-surface p-0.5">
-              {(["colour", "dark"] as const).map((k) => (
+              {(["colour", "light", "dark"] as const).map((k) => (
                 <button key={k} type="button" disabled={!canEdit} onClick={() => set({ sidebar: k })} className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium ${b.sidebar === k ? "bg-white text-navy shadow-sm" : "text-muted"}`}>
-                  {k === "colour" ? "Light" : "Dark"}
+                  {k === "colour" ? "Colour" : k === "light" ? "Light" : "Dark"}
                 </button>
               ))}
             </div>
@@ -169,7 +169,7 @@ export function BrandingForm({ initial, name, canEdit }: { initial: Branding; na
         <div className="card overflow-hidden lg:sticky lg:top-4">
           <div className="border-b border-line px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Preview</div>
           <div className="flex h-64 gap-2 bg-canvas p-2" style={{ ...brandStyle(b), fontFamily: "var(--font-sans)" } as React.CSSProperties}>
-            <div className={`flex w-32 flex-col gap-1 rounded-xl border p-2.5 ${b.sidebar === "dark" ? "border-transparent bg-[#11151d] text-white" : "border-line bg-[#fbfbfc] text-navy"}`}>
+            <div className={`flex w-32 flex-col gap-1 rounded-xl border p-2.5 ${b.sidebar === "dark" ? "border-transparent bg-[#11151d] text-white" : b.sidebar === "colour" ? "sidebar-blue border-transparent text-white" : "border-line bg-[#fbfbfc] text-navy"}`}>
               {b.logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={b.logo} alt="" className="mb-2 max-h-7 max-w-full object-contain object-left" />
@@ -177,7 +177,7 @@ export function BrandingForm({ initial, name, canEdit }: { initial: Branding; na
                 <span className="mb-2 truncate text-[13px] font-bold">{name}</span>
               )}
               {["Home", "Contacts", "Calendar", "Inbox"].map((l, i) => (
-                <span key={l} className={`rounded-md px-2 py-1 text-[11.5px] ${i === 1 ? (b.sidebar === "dark" ? "bg-white/10 font-semibold" : "border border-line bg-white font-semibold shadow-sm") : b.sidebar === "dark" ? "text-white/70" : "text-muted"}`}>{l}</span>
+                <span key={l} className={`rounded-md px-2 py-1 text-[11.5px] ${i === 1 ? (b.sidebar === "dark" ? "bg-white/10 font-semibold" : b.sidebar === "colour" ? "bg-white font-semibold text-navy" : "border border-line bg-white font-semibold shadow-sm") : b.sidebar === "light" ? "text-muted" : "text-white/75"}`}>{l}</span>
               ))}
             </div>
             <div className="flex flex-1 flex-col gap-2 p-2">
