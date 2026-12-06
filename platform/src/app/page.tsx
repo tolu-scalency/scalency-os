@@ -8,7 +8,7 @@ import { ProductTour } from "@/components/home/product-tour";
 import { AskLauncher } from "@/components/home/ask-launcher";
 import { HomeMotion } from "@/components/home/home-motion";
 import { GrowthEngine } from "@/components/home/growth-engine";
-import { Suite, Wordmark } from "@/components/home/suite";
+import { Suite } from "@/components/home/suite";
 import "@/components/home/home.css";
 import "@/components/home/hero.css";
 
@@ -29,13 +29,17 @@ const WHY_AT = sections[2] ?? -1;
 const FEATURES_AT = homeHtml.indexOf('<section id="features"');
 const AI_AT = homeHtml.indexOf('<section id="ai"');
 const FAQ_AT = homeHtml.indexOf('<section id="faq"');
-const ok = STRIP_AT > 0 && WHY_AT > STRIP_AT && FEATURES_AT > WHY_AT && AI_AT > FEATURES_AT && FAQ_AT > AI_AT;
+// The old static FAQ is replaced by the searchable one in <Suite />, so the page carries on after it.
+const AFTER_FAQ = FAQ_AT >= 0 ? homeHtml.indexOf("<section", FAQ_AT + 10) : -1;
+const ok = STRIP_AT > 0 && WHY_AT > STRIP_AT && FEATURES_AT > WHY_AT && AI_AT > FEATURES_AT && FAQ_AT > AI_AT && AFTER_FAQ > FAQ_AT;
+// Adds Pricing to the site menu.
+const withPricing = (html: string) => html.replace('<a class="nl" href="#faq">FAQ</a>', '<a class="nl" href="/pricing">Pricing</a><a class="nl" href="#faq">FAQ</a>');
 const wrap = (html: string) => '<div class="site">' + html + "</div>";
-const head = ok ? homeHtml.slice(0, WHY_AT) + "</div>" : homeHtml;
+const head = ok ? withPricing(homeHtml.slice(0, WHY_AT)) + "</div>" : homeHtml;
 const why = ok ? wrap(homeHtml.slice(WHY_AT, FEATURES_AT)) : "";
 const features = ok ? wrap(homeHtml.slice(FEATURES_AT, AI_AT)) : "";
 const middle = ok ? wrap(homeHtml.slice(AI_AT, FAQ_AT)) : "";
-const bottom = ok ? '<div class="site">' + homeHtml.slice(FAQ_AT) : "";
+const bottom = ok ? '<div class="site">' + homeHtml.slice(AFTER_FAQ) : "";
 
 export default function Home() {
   return (
@@ -53,7 +57,6 @@ export default function Home() {
       <HomeExtras />
       {ok && <Suite />}
       {bottom && <div dangerouslySetInnerHTML={{ __html: bottom }} />}
-      {ok && <Wordmark />}
       <AskLauncher />
     </>
   );

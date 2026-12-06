@@ -269,7 +269,7 @@ function Sidebar({ pathname, user, collapsed, onToggle, onCommand, mobile = fals
           title="New leads in the last 7 days"
           className={`flex items-center gap-3 rounded-[12px] border transition-colors ${dark ? "border-white/10 bg-white/[0.04] hover:bg-white/[0.07]" : "border-line bg-white hover:border-line-strong"} ${collapsed ? "h-10 w-10 justify-center" : "p-2"}`}
         >
-          <span className={`inline-flex min-w-8 items-center justify-center rounded-[9px] px-1.5 text-[15px] font-semibold tabular-nums ${collapsed ? "h-8" : "h-9"} ${dark ? "bg-white/10" : "bg-[#f0f1f4] text-navy"}`}>{user.leadsThisWeek}</span>
+          <span className={`inline-flex min-w-8 items-center justify-center rounded-[9px] px-1.5 text-[15px] font-semibold tabular-nums ${collapsed ? "h-8" : "h-9"} ${dark ? "bg-white/10 text-turquoise" : "bg-chip text-brand-dark"}`}>{user.leadsThisWeek}</span>
           {!collapsed && (
             <>
               <span className="min-w-0 flex-1">
@@ -278,7 +278,7 @@ function Sidebar({ pathname, user, collapsed, onToggle, onCommand, mobile = fals
               </span>
               <span aria-hidden className="mr-1 flex h-6 items-end gap-[3px]">
                 {[5, 9, 6, 12, 8, 15, 11].map((h, i) => (
-                  <span key={i} className="w-[3px] rounded-full" style={{ height: h + 4, background: i === 6 ? "var(--color-brand)" : dark ? "rgba(255,255,255,0.18)" : "#d9dde3" }} />
+                  <span key={i} className="w-[3px] rounded-full" style={{ height: h + 4, background: i === 6 ? "linear-gradient(180deg,var(--color-brand-2),var(--color-brand))" : dark ? "rgba(255,255,255,0.18)" : "#d9dde3" }} />
                 ))}
               </span>
             </>
@@ -298,7 +298,7 @@ function Sidebar({ pathname, user, collapsed, onToggle, onCommand, mobile = fals
               dark ? (inSettings ? "border-transparent bg-white/10 font-semibold" : "border-transparent text-white/70 hover:bg-white/[0.06] hover:text-white") : inSettings ? "border-line bg-white font-semibold shadow-[var(--shadow-raise)]" : "border-transparent text-[#3d4655] hover:bg-[#f0f1f4]"
             }`}
           >
-            <Icon name="settings" size={17} strokeWidth={1.7} className={dark || inSettings ? "" : "text-[#667085]"} />
+            <Icon name="settings" size={17} strokeWidth={1.7} className={inSettings ? (dark ? "text-turquoise" : "text-brand") : dark ? "" : "text-[#667085]"} />
             {!collapsed && "Settings"}
           </Link>
         )}
@@ -506,7 +506,7 @@ function WorkspaceSwitcher({ user, collapsed, dark }: { user: ShellUser; collaps
         title={user.workspace}
         className={`flex items-center gap-2.5 rounded-[12px] border text-left transition-colors ${dark ? "border-white/10 bg-white/[0.04] hover:bg-white/[0.07]" : "border-line bg-white hover:border-line-strong"} ${collapsed ? "h-10 w-10 justify-center" : "w-full p-2"}`}
       >
-        <span className={`relative inline-flex h-8 w-8 flex-none items-center justify-center rounded-[9px] text-[13px] font-semibold ${dark ? "bg-white/10 text-white" : "bg-[#f0f1f4] text-navy"} ${collapsed ? "h-7 w-7" : ""}`}>
+        <span className={`relative inline-flex h-8 w-8 flex-none items-center justify-center rounded-[9px] text-[13px] font-semibold ${dark ? "bg-white/10 text-white" : "bg-chip text-brand-dark"} ${collapsed ? "h-7 w-7" : ""}`}>
           {user.workspace.charAt(0).toUpperCase()}
           {user.invites.length > 0 && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-brand" />}
         </span>
@@ -532,10 +532,10 @@ function WorkspaceSwitcher({ user, collapsed, dark }: { user: ShellUser; collaps
                   <form action={switchWorkspace}>
                     <input type="hidden" name="id" value={w.id} />
                     <button type="submit" className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13.5px] hover:bg-surface ${w.id === user.workspaceId ? "bg-surface" : ""}`}>
-                      <span className="inline-flex h-7 w-7 flex-none items-center justify-center rounded-lg bg-[#f0f1f4] text-[12px] font-semibold text-navy">{w.name.charAt(0).toUpperCase()}</span>
+                      <span className="inline-flex h-7 w-7 flex-none items-center justify-center rounded-lg bg-chip text-[12px] font-semibold text-brand-dark">{w.name.charAt(0).toUpperCase()}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">{w.name}</span>
-                        <span className="block text-[11.5px] capitalize text-muted">{w.role}</span>
+                        <span className="block text-[11.5px] text-muted"><span className="capitalize">{w.role}</span>{user.workspaces.filter((x) => x.name === w.name).length > 1 ? ` · ${w.id.slice(0, 6)}` : ""}</span>
                       </span>
                       {w.id === user.workspaceId && <Icon name="check" size={15} className="text-navy" />}
                     </button>

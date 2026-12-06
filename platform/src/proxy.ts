@@ -7,7 +7,7 @@ import { PASS_COOKIE, loginCodesOn, needsCode, passValid, sessionStart } from "@
 // This is a quick first check only: every data read is also protected by row-level security in the database.
 
 // Pages anyone can open. "/" is the public homepage.
-const PUBLIC_PATHS = ["/login", "/signup", "/auth", "/invite", "/f", "/p", "/d", "/api/cron", "/api/hooks", "/api/inbound", "/api/forms", "/book", "/booking", "/api/book"];
+const PUBLIC_PATHS = ["/login", "/signup", "/pricing", "/features", "/api/site", "/auth", "/invite", "/f", "/p", "/d", "/api/cron", "/api/hooks", "/api/inbound", "/api/forms", "/book", "/booking", "/api/book"];
 
 // Optional separate address for public forms, e.g. https://forms.scalency.us (NEXT_PUBLIC_FORMS_URL in Netlify).
 // On that address only forms work; anything else goes to the app's own address.

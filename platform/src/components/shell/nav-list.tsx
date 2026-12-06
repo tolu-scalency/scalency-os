@@ -11,7 +11,7 @@ import { activeGroup, activeLink, type NavGroup } from "@/lib/nav";
 type Tone = { dark: boolean };
 
 function itemClass(on: boolean, dark: boolean) {
-  if (dark) return on ? "bg-white/10 font-semibold text-white" : "text-white/70 hover:bg-white/[0.06] hover:text-white";
+  if (dark) return on ? "border-transparent bg-white/10 font-semibold text-white" : "border-transparent text-white/70 hover:bg-white/[0.06] hover:text-white";
   return on ? "border-line bg-white font-semibold text-navy shadow-[var(--shadow-raise)]" : "border-transparent text-[#3d4655] hover:bg-[#f0f1f4] hover:text-navy";
 }
 
@@ -55,7 +55,7 @@ export function NavList({ pathname, collapsed, mobile, groups, dark }: { pathnam
                   aria-expanded={isOpen}
                   className={`nav-item flex h-9 w-full items-center gap-2.5 rounded-[10px] border border-transparent px-2.5 text-left text-[13.5px] ${dark ? (inHere ? "font-semibold text-white" : "text-white/70 hover:bg-white/[0.06] hover:text-white") : inHere ? "font-semibold text-navy" : "text-[#3d4655] hover:bg-[#f0f1f4] hover:text-navy"}`}
                 >
-                  <Icon name={g.icon} size={17} strokeWidth={1.7} className={dark ? "" : inHere ? "text-navy" : "text-[#667085]"} />
+                  <Icon name={g.icon} size={17} strokeWidth={1.7} className={inHere ? (dark ? "text-turquoise" : "text-brand") : dark ? "" : "text-[#667085]"} />
                   <span className="min-w-0 flex-1 truncate">{g.label}</span>
                   <Icon name="chevronDown" size={15} className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""} ${dark ? "text-white/40" : "text-faint"}`} />
                 </button>
@@ -65,7 +65,7 @@ export function NavList({ pathname, collapsed, mobile, groups, dark }: { pathnam
                   aria-current={inHere ? "page" : undefined}
                   className={`nav-item flex h-9 items-center gap-2.5 rounded-[10px] border px-2.5 text-[13.5px] ${itemClass(inHere, dark)}`}
                 >
-                  <Icon name={g.icon} size={17} strokeWidth={1.7} className={dark || inHere ? "" : "text-[#667085]"} />
+                  <Icon name={g.icon} size={17} strokeWidth={1.7} className={inHere ? (dark ? "text-turquoise" : "text-brand") : dark ? "" : "text-[#667085]"} />
                   <span className="min-w-0 flex-1 truncate">{g.label}</span>
                   {g.soon && <Soon dark={dark} />}
                 </Link>
@@ -101,6 +101,7 @@ function Tree({ pathname, links, dark, onPick }: { pathname: string; links: NonN
             className={`nav-item flex h-8 items-center gap-2 rounded-[9px] border px-2.5 text-[13px] ${itemClass(on === l.href, dark)}`}
           >
             <span className="min-w-0 flex-1 truncate">{l.label}</span>
+            {on === l.href && <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${dark ? "bg-turquoise" : "bg-brand"}`} />}
             {l.soon && <Soon dark={dark} />}
           </Link>
         </li>
@@ -158,7 +159,7 @@ function Rail({ pathname, groups, dark }: { pathname: string; groups: NavGroup[]
                 onMouseEnter={(e) => show(x.key, e.currentTarget)}
                 onMouseLeave={closeSoon}
                 onFocus={(e) => show(x.key, e.currentTarget)}
-                className={`nav-item mx-auto flex h-10 w-10 items-center justify-center rounded-[11px] border ${itemClass(on, dark)}`}
+                className={`nav-item mx-auto flex h-10 w-10 items-center justify-center rounded-[11px] border ${itemClass(on, dark)} ${on ? (dark ? "text-turquoise" : "text-brand") : ""}`}
               >
                 <Icon name={x.icon} size={18} strokeWidth={1.7} />
               </Link>

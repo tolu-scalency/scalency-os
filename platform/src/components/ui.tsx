@@ -47,7 +47,7 @@ export function Pill({ tone = "blue", mono = false, children }: { tone?: PillTon
 
 // Soft, neutral initials, like a contact card. A hint of colour only tells people apart.
 const avatarTone: Record<Tone, string> = {
-  blue: "bg-[#eef1f5] text-[#344054]",
+  blue: "bg-chip text-brand-dark",
   violet: "bg-[#f0eff8] text-[#3e3a6b]",
   orange: "bg-[#f8f1ea] text-[#6b4a2b]",
   green: "bg-[#ecf5ef] text-[#245a3a]",
