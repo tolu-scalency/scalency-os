@@ -86,7 +86,7 @@ function Panel({ title, icon, onClose, actions, children }: { title: string; ico
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex flex-none items-center gap-2.5 border-b border-line px-4 py-3">
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[linear-gradient(135deg,#55e3ec,#0a5fe3)] text-white">
+        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-white text-[#344054]">
           <Icon name={icon} size={15} />
         </span>
         <div className="min-w-0 flex-1 truncate text-[14px] font-semibold">{title}</div>

@@ -94,7 +94,7 @@ export function DashboardGrid({
       </div>
 
       {editing && (
-        <div className="sticky top-2 z-30 flex flex-wrap items-center gap-2 rounded-xl border border-sky/40 bg-white/95 p-2.5 pl-4 shadow-[var(--shadow-pop)] backdrop-blur">
+        <div className="sticky top-2 z-30 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white/95 p-2.5 pl-4 shadow-[var(--shadow-pop)] backdrop-blur">
           <span className="min-w-0 flex-1 text-[13px]">
             <span className="font-semibold">Customising the home page</span>
             <span className="text-muted"> for everyone in this workspace. Drag widgets to move them.</span>
@@ -123,7 +123,7 @@ export function DashboardGrid({
       )}
       {!editing && msg.ok && <p className="text-[13px] text-ok">{msg.ok}</p>}
 
-      <div className="stagger grid grid-cols-12 gap-3 sm:gap-4">
+      <div className="stagger grid grid-cols-12 gap-4 sm:gap-5">
         {items.map((w) => {
           const def = widgetDef(w.type);
           if (!def) return null;
@@ -236,7 +236,7 @@ export function DashboardGrid({
                           type="button"
                           disabled={taken}
                           onClick={() => add(d.type)}
-                          className="flex items-center gap-3 rounded-xl border border-line p-2.5 text-left transition-colors enabled:hover:border-sky enabled:hover:bg-surface disabled:opacity-50"
+                          className="flex items-center gap-3 rounded-xl border border-line p-2.5 text-left transition-colors enabled:hover:border-line-strong enabled:hover:bg-surface disabled:opacity-50"
                         >
                           <span className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-chip text-brand"><Icon name={d.icon} size={16} /></span>
                           <span className="min-w-0 flex-1">

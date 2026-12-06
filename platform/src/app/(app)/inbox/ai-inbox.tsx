@@ -66,10 +66,11 @@ export async function AiInbox({ accountId, selectedId, canManage }: { accountId:
   const ghlLink = selected && agent?.location ? `https://app.gohighlevel.com/v2/location/${agent.location}/contacts/detail/${selected.ghl_contact_id}` : null;
 
   return (
-    <div className="flex h-[var(--app-h)] min-h-[420px]">
-      <aside className={`w-full flex-none flex-col border-r border-line bg-white md:flex md:w-[320px] ${selected ? "hidden" : "flex"}`}>
-        <div className="px-5 pb-3 pt-5">
-          <h1 className="text-[20px] font-semibold tracking-[-0.02em]">Inbox</h1>
+    <div className="px-3 pb-4 sm:px-8">
+    <div className="card flex h-[calc(var(--app-h)-16px)] min-h-[460px] overflow-hidden">
+      <aside className={`w-full flex-none flex-col border-r border-line md:flex md:w-[320px] ${selected ? "hidden" : "flex"}`}>
+        <div className="flex flex-col gap-3 px-4 pb-3 pt-4">
+          <h1 className="text-[18px] font-semibold tracking-[-0.02em]">Chats</h1>
           <InboxTabs view="ai" />
         </div>
         {threads.length === 0 ? (
@@ -83,7 +84,7 @@ export async function AiInbox({ accountId, selectedId, canManage }: { accountId:
               const last = lastOf.get(t.id);
               return (
                 <li key={t.id}>
-                  <Link href={`/inbox?view=ai&t=${t.id}`} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${t.id === selected?.id ? "bg-chip" : "hover:bg-surface"}`}>
+                  <Link href={`/inbox?view=ai&t=${t.id}`} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${t.id === selected?.id ? "bg-[#f2f3f5]" : "hover:bg-surface"}`}>
                     <Avatar initials={initialsOf(name)} size={38} />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
@@ -103,7 +104,7 @@ export async function AiInbox({ accountId, selectedId, canManage }: { accountId:
         )}
       </aside>
 
-      <section className={`min-w-0 flex-1 flex-col bg-canvas ${selected ? "flex" : "hidden md:flex"}`}>
+      <section className={`min-w-0 flex-1 flex-col bg-white ${selected ? "flex" : "hidden md:flex"}`}>
         {!selected ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
             <span className="tile h-12 w-12 rounded-xl"><Icon name="spark" size={20} /></span>
@@ -142,9 +143,9 @@ export async function AiInbox({ accountId, selectedId, canManage }: { accountId:
                   </li>
                 ) : (
                   <li key={m.id} className={`flex ${m.role === "ai" ? "justify-end" : "justify-start"}`}>
-                    <div className={`max-w-[88%] rounded-xl px-4 py-3 shadow-sm sm:max-w-[560px] ${m.role === "ai" ? "rounded-br-md bg-[linear-gradient(135deg,#1a86ee,var(--color-brand))] text-white" : "rounded-bl-md border border-line bg-white"}`}>
-                      <p className="whitespace-pre-wrap text-[14px] leading-relaxed">{m.body}</p>
-                      <div className={`mt-2 flex items-center gap-1.5 text-[11px] ${m.role === "ai" ? "text-white/75" : "text-faint"}`}>
+                    <div className={`max-w-[88%] rounded-[14px] px-3.5 py-2.5 sm:max-w-[560px] ${m.role === "ai" ? "rounded-tr-[4px] bg-[#eef3fb]" : "rounded-tl-[4px] bg-[#f2f4f7]"}`}>
+                      <p className="whitespace-pre-wrap text-[13.5px] leading-relaxed">{m.body}</p>
+                      <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-faint">
                         <Icon name={m.role === "ai" ? "spark" : m.channel === "Email" || m.channel === "TYPE_EMAIL" ? "mail" : "phone"} size={11} />
                         {m.role === "ai" ? "AI setter" : selected.contact_name || "Lead"} · {when(m.created_at)}
                       </div>
@@ -163,6 +164,7 @@ export async function AiInbox({ accountId, selectedId, canManage }: { accountId:
           </>
         )}
       </section>
+    </div>
     </div>
   );
 }

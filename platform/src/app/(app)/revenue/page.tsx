@@ -129,7 +129,7 @@ export default async function RevenuePage({ searchParams }: { searchParams: Prom
               : []),
           ] as const
         ).map(([k, v, s], i) => (
-          <div key={k} className={`card p-5 ${i === 0 ? "col-span-2 bg-[linear-gradient(135deg,var(--color-brand-dark)_0%,var(--color-brand)_100%)] text-white lg:col-span-1" : ""}`}>
+          <div key={k} className={`card p-5 ${i === 0 ? "col-span-2 bg-navy text-white lg:col-span-1" : ""}`}>
             <div className={`text-[12px] font-medium ${i === 0 ? "text-white/70" : "text-muted"}`}>{k}</div>
             <div className={`mt-1.5 font-mono text-[22px] font-semibold tracking-tight ${i === 0 ? "text-white" : "text-navy"}`}>{v}</div>
             <div className={`mt-0.5 text-[11.5px] ${i === 0 ? "text-white/70" : "text-muted"}`}>{s}</div>
@@ -174,7 +174,7 @@ export default async function RevenuePage({ searchParams }: { searchParams: Prom
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-3">
                           <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface">
-                            <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--color-brand-2),var(--color-brand))]" style={{ width: `${Math.max(2, ((a.revenue + a.pipeline) / maxRev) * 100)}%` }} />
+                            <div className="h-full rounded-full bg-navy/80" style={{ width: `${Math.max(2, ((a.revenue + a.pipeline) / maxRev) * 100)}%` }} />
                           </div>
                           <span className="w-[84px] text-right font-mono font-semibold text-navy">{money(a.revenue, cur)}</span>
                         </div>

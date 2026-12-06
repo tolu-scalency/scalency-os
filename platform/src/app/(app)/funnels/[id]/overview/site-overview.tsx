@@ -110,7 +110,7 @@ export function SiteOverview({
         <Link href="/funnels" className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted hover:bg-white" aria-label="Back to funnels and pages">
           <Icon name="arrowLeft" size={17} />
         </Link>
-        <span className="inline-flex items-center gap-1.5 rounded-lg bg-[linear-gradient(135deg,var(--color-brand-dark),var(--color-brand)_60%,var(--color-brand-2))] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white">
+        <span className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-2 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white">
           <Icon name={funnel ? "zap" : website ? "layout" : "globe"} size={12} /> {KIND_LABEL[site.kind]}
         </span>
         <input

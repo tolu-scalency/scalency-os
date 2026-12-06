@@ -170,7 +170,7 @@ export function Results({ days, all, clinics, many, name, now, threads, handoffs
       </div>
 
       {/* The command centre */}
-      <section className="relative overflow-hidden rounded-[22px] sidebar-blue text-white ring-1 ring-white/10">
+      <section className="relative overflow-hidden rounded-[18px] bg-navy text-white ring-1 ring-white/10">
         <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(rgba(255,255,255,.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.6)_1px,transparent_1px)] [background-size:28px_28px]" />
         <div className="relative grid gap-px bg-white/5 lg:grid-cols-[280px_1fr_320px]">
           <div className="flex flex-col gap-4 bg-white/[0.04] p-5">
@@ -288,7 +288,7 @@ export function Results({ days, all, clinics, many, name, now, threads, handoffs
                   <span className="text-[13px] text-muted">of {g.target} booked · {left} days left</span>
                 </div>
                 <div className="relative h-2.5 overflow-hidden rounded-full bg-surface">
-                  <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--color-brand-2),var(--color-brand))]" style={{ width: `${done * 100}%` }} />
+                  <div className="h-full rounded-full bg-navy/80" style={{ width: `${done * 100}%` }} />
                   <div className="absolute top-0 h-full w-0.5 bg-navy/40" style={{ left: `${elapsed * 100}%` }} title="Where it should be by today" />
                 </div>
               </div>
@@ -331,7 +331,7 @@ export function Results({ days, all, clinics, many, name, now, threads, handoffs
                   </span>
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-surface">
-                  <div className="h-full rounded-full bg-[linear-gradient(90deg,#1a86ee,var(--color-brand))]" style={{ width: `${arr[0][1] ? Math.max(2, pct(v, arr[0][1])) : 0}%` }} />
+                  <div className="h-full rounded-full bg-navy/80" style={{ width: `${arr[0][1] ? Math.max(2, pct(v, arr[0][1])) : 0}%` }} />
                 </div>
               </div>
             ))}

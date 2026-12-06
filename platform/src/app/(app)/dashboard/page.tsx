@@ -46,25 +46,27 @@ async function Home() {
 
   function stat(label: string, value: string, note: string, icon: IconName, tone: Tone, href: string) {
     return (
-      <Link href={href} className="card group flex flex-col-reverse items-start justify-between gap-3 p-4 transition-shadow hover:shadow-[var(--shadow-pop)] sm:flex-row sm:p-5">
-        <div className="min-w-0">
-          <div className="text-[13px] font-medium text-muted">{label}</div>
-          <div className="mt-2 truncate text-[22px] font-semibold leading-none tracking-[-0.04em] sm:text-[22px]">{value}</div>
+      <Link href={href} className="card group flex flex-col gap-4 p-5 hover:border-line-strong">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-[13px] font-medium text-muted">{label}</span>
+          <Tile icon={icon} tone={tone} size={32} />
+        </div>
+        <div>
+          <div className="truncate text-[28px] font-semibold leading-none tracking-[-0.03em]">{value}</div>
           <div className="mt-2 text-[12.5px] text-faint">{note}</div>
         </div>
-        <Tile icon={icon} tone={tone} size={38} />
       </Link>
     );
   }
 
   function card(title: string, link: { href: string; label: string } | null, body: ReactNode) {
     return (
-      <section className="card p-5">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-[16px] font-semibold">{title}</h2>
+      <section className="card p-5 sm:p-6">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <h2 className="text-[15px] font-semibold">{title}</h2>
           {link && (
-            <Link href={link.href} className="inline-flex items-center gap-1 whitespace-nowrap text-[13px] font-medium text-brand hover:underline">
-              {link.label} <Icon name="arrowRight" size={14} />
+            <Link href={link.href} className="btn-ghost inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[9px] px-2.5 text-[12.5px] font-medium">
+              {link.label} <Icon name="arrowRight" size={13} />
             </Link>
           )}
         </div>
@@ -81,8 +83,8 @@ async function Home() {
         {rows.map((r) => (
           <div key={r.label} className="grid grid-cols-[minmax(90px,160px)_1fr_auto] items-center gap-3 text-[13.5px]">
             <span className="truncate">{r.label}</span>
-            <div className="h-2 overflow-hidden rounded-full bg-surface">
-              <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--color-brand),var(--color-brand-2),var(--color-brand-3))]" style={{ width: `${Math.max(r.value ? 6 : 0, (r.value / max) * 100)}%` }} />
+            <div className="h-2 overflow-hidden rounded-full bg-[#f0f1f4]">
+              <div className="h-full rounded-full bg-navy/80" style={{ width: `${Math.max(r.value ? 6 : 0, (r.value / max) * 100)}%` }} />
             </div>
             <span className="text-right font-semibold tabular-nums">{r.note ?? r.value}</span>
           </div>
@@ -110,13 +112,13 @@ async function Home() {
                 <p className="text-[13px] text-muted">{doneCount} of {steps.length} done</p>
               </div>
               <div className="h-2 w-40 overflow-hidden rounded-full bg-surface">
-                <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--color-brand-3),var(--color-brand))] transition-all" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
+                <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
               </div>
             </div>
             <div className="grid sm:grid-cols-3">
               {steps.map((s) => (
                 <Link key={s.title} href={s.href} className={`group flex items-start gap-3 border-line px-5 py-4 transition-colors hover:bg-surface sm:border-l sm:first:border-l-0 ${s.done ? "opacity-60" : ""}`}>
-                  <span className={`mt-0.5 inline-flex h-6 w-6 flex-none items-center justify-center rounded-full ${s.done ? "bg-ok text-white" : "border-2 border-line-strong text-transparent group-hover:border-sky"}`}>
+                  <span className={`mt-0.5 inline-flex h-6 w-6 flex-none items-center justify-center rounded-full ${s.done ? "bg-ok text-white" : "border-2 border-line-strong text-transparent group-hover:border-faint"}`}>
                     <Icon name="check" size={13} strokeWidth={3} />
                   </span>
                   <span>
@@ -164,11 +166,11 @@ async function Home() {
         const max = Math.max(1, ...days.map((r) => r.count));
         const total = days.reduce((n, r) => n + r.count, 0);
         return card("New leads, last 14 days", { href: "/contacts", label: `${total} total` },
-          <div className="flex h-40 items-end gap-1.5">
-            {days.map((r) => (
-              <div key={r.day} className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1" title={`${r.day}: ${r.count}`}>
+          <div className="flex h-44 items-end gap-2">
+            {days.map((r, i) => (
+              <div key={r.day} className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5" title={`${r.day}: ${r.count}`}>
                 <span className="text-[10.5px] font-semibold tabular-nums text-muted opacity-0 transition-opacity group-hover:opacity-100">{r.count}</span>
-                <div className="w-full rounded-t-md bg-[linear-gradient(180deg,var(--color-brand-2),var(--color-brand))]" style={{ height: `${Math.max(r.count ? 6 : 2, (r.count / max) * 100)}%`, opacity: r.count ? 1 : 0.25 }} />
+                <div className={`w-full rounded-[6px] ${i === days.length - 1 ? "bg-brand" : "bg-[#e4e7ec] group-hover:bg-[#cfd4dc]"}`} style={{ height: `${Math.max(r.count ? 6 : 3, (r.count / max) * 100)}%` }} />
                 <span className="text-[10px] text-faint">{Number(r.day.slice(8))}</span>
               </div>
             ))}
@@ -188,7 +190,7 @@ async function Home() {
               const look = activityLook[a.type] ?? { icon: "activity" as const, tone: "grey" as const };
               return (
                 <li key={a.id}>
-                  <Link href={a.contactId ? `/contacts/${shortId(a.contactId)}` : "/dashboard"} className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-surface">
+                  <Link href={a.contactId ? `/contacts/${shortId(a.contactId)}` : "/dashboard"} className="-mx-2 flex items-center gap-3 rounded-[10px] px-2 py-2.5 transition-colors hover:bg-surface">
                     <Tile icon={look.icon} tone={look.tone} size={30} />
                     <span className="min-w-0 flex-1 truncate text-[14px]">{a.summary}</span>
                     <span className="whitespace-nowrap text-[12.5px] text-faint">{timeAgo(a.createdAt)}</span>
@@ -200,21 +202,20 @@ async function Home() {
         ));
       case "shortcuts":
         return (
-          <section className="relative overflow-hidden rounded-xl bg-[linear-gradient(135deg,var(--color-brand-dark),var(--color-brand)_60%,var(--color-brand-2))] p-5 text-white shadow-[var(--shadow-card)] sm:p-6">
-            <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-brand-3)_45%,transparent),transparent)]" />
-            <h2 className="relative text-[16px] font-semibold">Shortcuts</h2>
-            <div className="relative mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <section className="card p-5 sm:p-6">
+            <h2 className="text-[15px] font-semibold">Shortcuts</h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 { href: "/agents", icon: "spark" as const, title: "AI setter", text: "Replies and books in under a minute" },
                 { href: "/ai/knowledge", icon: "book" as const, title: "Knowledge", text: "What the AI is allowed to say" },
                 { href: "/inbox", icon: "inbox" as const, title: "Inbox", text: "Every conversation in one place" },
                 { href: "/workflows", icon: "zap" as const, title: "Workflows", text: "Texts and emails on autopilot" },
               ].map((f) => (
-                <Link key={f.href} href={f.href} className="flex items-center gap-3 rounded-xl bg-white/10 p-3 ring-1 ring-white/15 transition-colors hover:bg-white/15">
-                  <span className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-white text-brand"><Icon name={f.icon} size={17} /></span>
+                <Link key={f.href} href={f.href} className="flex items-center gap-3 rounded-[12px] border border-line p-3 transition-colors hover:bg-surface">
+                  <Tile icon={f.icon} size={36} />
                   <span className="min-w-0">
                     <span className="block text-[13.5px] font-semibold">{f.title}</span>
-                    <span className="block truncate text-[12px] text-white/75">{f.text}</span>
+                    <span className="block truncate text-[12px] text-muted">{f.text}</span>
                   </span>
                 </Link>
               ))}
@@ -243,8 +244,8 @@ async function Home() {
         <>
           <div>
             <div className="text-[13px] text-muted">{today}</div>
-            <h1 className="mt-1 text-[22px] font-semibold tracking-[-0.035em] sm:text-[22px]">
-              {greeting()}, <span className="text-gradient">{ws.firstName}</span>
+            <h1 className="mt-1 text-[26px] font-semibold tracking-[-0.03em]">
+              {greeting()}, {ws.firstName}
             </h1>
           </div>
           <div className="ml-auto flex gap-2">

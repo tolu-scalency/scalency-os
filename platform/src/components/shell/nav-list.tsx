@@ -3,41 +3,125 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icon";
-import { activeGroup, activeLink, NAV, type NavGroup } from "@/lib/nav";
+import { activeGroup, activeLink, type NavGroup } from "@/lib/nav";
 
-/**
- * The sidebar list. On a computer, resting the pointer on an item opens a
- * panel beside the sidebar with all of that area's pages. On a phone, the
- * arrow next to an item opens its pages underneath.
- */
-export function NavList({
-  pathname,
-  collapsed,
-  mobile,
-  groups = NAV,
-  flat = false,
-}: {
-  pathname: string;
-  collapsed: boolean;
-  mobile: boolean;
-  groups?: NavGroup[];
-  flat?: boolean;
-}) {
+// The menu. Open: groups unfold underneath like a tree, with the page you're on raised.
+// Folded to icons: resting on an icon opens a small card with that area's pages.
+
+type Tone = { dark: boolean };
+
+function itemClass(on: boolean, dark: boolean) {
+  if (dark) return on ? "bg-white/10 font-semibold text-white" : "text-white/70 hover:bg-white/[0.06] hover:text-white";
+  return on ? "border-line bg-white font-semibold text-navy shadow-[var(--shadow-raise)]" : "border-transparent text-[#3d4655] hover:bg-[#f0f1f4] hover:text-navy";
+}
+
+export function NavList({ pathname, collapsed, mobile, groups, dark }: { pathname: string; collapsed: boolean; mobile: boolean; groups: NavGroup[] } & Tone) {
   const current = activeGroup(pathname);
-  const [hover, setHover] = useState<{ key: string; top: number; left: number; itemTop: number; itemBottom: number } | null>(null);
-  const [expanded, setExpanded] = useState<string | null>(current ?? null);
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const panel = useRef<HTMLDivElement>(null);
-  const insidePanel = useRef(false);
+  const [open, setOpen] = useState<Set<string>>(() => new Set(current ? [current] : []));
 
-  // Line the panel up with the item; if it would run off the bottom, line up its bottom edge instead.
+  // Moving to another area opens its group (the others stay as they were).
+  useEffect(() => {
+    if (!current) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOpen((o) => (o.has(current) ? o : new Set(o).add(current)));
+  }, [current]);
+
+  if (collapsed && !mobile) return <Rail pathname={pathname} groups={groups} dark={dark} />;
+
+  function toggle(key: string) {
+    setOpen((o) => {
+      const n = new Set(o);
+      if (n.has(key)) n.delete(key);
+      else n.add(key);
+      return n;
+    });
+  }
+
+  return (
+    <div className="quiet-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+      <ul className="flex flex-col gap-0.5">
+        {groups.map((g, i) => {
+          const hasLinks = Boolean(g.links && g.links.length > 1);
+          const inHere = g.key === current;
+          const isOpen = hasLinks && open.has(g.key);
+          const label = i === 0 ? "Overview" : g.section;
+          return (
+            <li key={g.key}>
+              {label && <div className={`px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-[0.06em] ${i === 0 ? "pt-1" : "pt-4"} ${dark ? "text-white/40" : "text-faint"}`}>{label}</div>}
+              {hasLinks ? (
+                <button
+                  type="button"
+                  onClick={() => toggle(g.key)}
+                  aria-expanded={isOpen}
+                  className={`nav-item flex h-9 w-full items-center gap-2.5 rounded-[10px] border border-transparent px-2.5 text-left text-[13.5px] ${dark ? (inHere ? "font-semibold text-white" : "text-white/70 hover:bg-white/[0.06] hover:text-white") : inHere ? "font-semibold text-navy" : "text-[#3d4655] hover:bg-[#f0f1f4] hover:text-navy"}`}
+                >
+                  <Icon name={g.icon} size={17} strokeWidth={1.7} className={dark ? "" : inHere ? "text-navy" : "text-[#667085]"} />
+                  <span className="min-w-0 flex-1 truncate">{g.label}</span>
+                  <Icon name="chevronDown" size={15} className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""} ${dark ? "text-white/40" : "text-faint"}`} />
+                </button>
+              ) : (
+                <Link
+                  href={g.href}
+                  aria-current={inHere ? "page" : undefined}
+                  className={`nav-item flex h-9 items-center gap-2.5 rounded-[10px] border px-2.5 text-[13.5px] ${itemClass(inHere, dark)}`}
+                >
+                  <Icon name={g.icon} size={17} strokeWidth={1.7} className={dark || inHere ? "" : "text-[#667085]"} />
+                  <span className="min-w-0 flex-1 truncate">{g.label}</span>
+                  {g.soon && <Soon dark={dark} />}
+                </Link>
+              )}
+              {isOpen && g.links && <Tree pathname={pathname} links={g.links} dark={dark} />}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function Soon({ dark }: { dark: boolean }) {
+  return <span className={`rounded-md px-1.5 py-px text-[10px] font-medium ${dark ? "bg-white/10 text-white/60" : "bg-[#f0f1f4] text-faint"}`}>Soon</span>;
+}
+
+/** A group's pages, joined to it by thin curved lines. */
+function Tree({ pathname, links, dark, onPick }: { pathname: string; links: NonNullable<NavGroup["links"]>; dark: boolean; onPick?: () => void }) {
+  const on = activeLink(pathname, links);
+  const line = dark ? "before:border-white/15 after:bg-white/15" : "before:border-[#d9dde3] after:bg-[#d9dde3]";
+  return (
+    <ul className="rise relative mb-1 ml-[19px] mt-0.5 flex flex-col gap-0.5 pl-[14px]">
+      {links.map((l, i) => (
+        <li
+          key={l.href}
+          className={`relative before:absolute before:-left-[14px] before:top-0 before:h-[18px] before:w-[10px] before:rounded-bl-[7px] before:border-b before:border-l before:content-[''] ${i < links.length - 1 ? "after:absolute after:-left-[14px] after:top-0 after:h-full after:w-px after:content-['']" : ""} ${line}`}
+        >
+          <Link
+            href={l.href}
+            onClick={onPick}
+            aria-current={on === l.href ? "page" : undefined}
+            className={`nav-item flex h-8 items-center gap-2 rounded-[9px] border px-2.5 text-[13px] ${itemClass(on === l.href, dark)}`}
+          >
+            <span className="min-w-0 flex-1 truncate">{l.label}</span>
+            {l.soon && <Soon dark={dark} />}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The folded menu: icons only, with a card of pages beside the one under the pointer. */
+function Rail({ pathname, groups, dark }: { pathname: string; groups: NavGroup[]; dark: boolean }) {
+  const current = activeGroup(pathname);
+  const [hover, setHover] = useState<{ key: string; itemTop: number; itemBottom: number; left: number } | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
+
   useLayoutEffect(() => {
     const el = panel.current;
     if (!el || !hover) return;
     const h = el.offsetHeight;
-    let top = hover.itemTop - 10;
-    if (top + h > window.innerHeight - 8) top = Math.max(8, Math.min(hover.itemBottom + 10, window.innerHeight - 8) - h);
+    let top = hover.itemTop - 8;
+    if (top + h > window.innerHeight - 8) top = Math.max(8, Math.min(hover.itemBottom + 8, window.innerHeight - 8) - h);
     el.style.top = `${top}px`;
   }, [hover]);
 
@@ -46,146 +130,61 @@ export function NavList({
     setHover(null);
   }, [pathname]);
 
-  function open(key: string, el: HTMLElement) {
-    if (mobile) return;
+  function show(key: string, el: HTMLElement) {
     if (closeTimer.current) clearTimeout(closeTimer.current);
-    if (openTimer.current) clearTimeout(openTimer.current);
-    const show = () => {
-      const r = el.getBoundingClientRect();
-      const aside = el.closest("aside")?.getBoundingClientRect();
-      setHover({ key, top: r.top - 10, left: aside?.right ?? r.right, itemTop: r.top, itemBottom: r.bottom });
-    };
-    // When another panel is already open, wait a moment: the pointer may just be
-    // passing over this item on its way across to that panel.
-    if (hover && hover.key !== key) openTimer.current = setTimeout(() => !insidePanel.current && show(), 180);
-    else show();
+    const r = el.getBoundingClientRect();
+    const nav = el.closest("nav")?.getBoundingClientRect();
+    setHover({ key, itemTop: r.top, itemBottom: r.bottom, left: (nav?.right ?? r.right) + 8 });
   }
   function closeSoon() {
     if (closeTimer.current) clearTimeout(closeTimer.current);
-    if (openTimer.current) clearTimeout(openTimer.current);
-    closeTimer.current = setTimeout(() => !insidePanel.current && setHover(null), 350);
-  }
-  function keepOpen() {
-    insidePanel.current = true;
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-    if (openTimer.current) clearTimeout(openTimer.current);
-  }
-  function leavePanel() {
-    insidePanel.current = false;
-    closeSoon();
+    closeTimer.current = setTimeout(() => setHover(null), 260);
   }
 
-  const panelGroup = hover ? groups.find((g) => g.key === hover.key) : null;
+  const g = hover ? groups.find((x) => x.key === hover.key) : null;
 
   return (
-    <div className={flat ? "" : "mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-3 [scrollbar-color:rgba(255,255,255,0.25)_transparent] [scrollbar-width:thin]"}>
-      <ul className="flex flex-col gap-0.5">
-        {groups.map((g, i) => {
-          const on = g.key === current;
-          const hasLinks = Boolean(g.links?.length);
-          const isOpen = mobile && expanded === g.key;
+    <div className="quiet-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+      <ul className="flex flex-col items-center gap-1">
+        {groups.map((x, i) => {
+          const on = x.key === current;
           return (
-            <li key={g.key} className={g.section && !flat && i > 0 ? "mt-3" : ""}>
-              {g.section && !flat && i > 0 && (collapsed ? <div className="mx-auto mb-2 h-px w-8 bg-white/15" /> : <div className="px-2.5 pb-1.5 text-[11px] font-medium text-white/55">{g.section}</div>)}
-              <div
-                className="flex items-center"
-                onMouseEnter={(e) => hasLinks && open(g.key, e.currentTarget)}
-                onMouseLeave={() => hasLinks && closeSoon()}
+            <li key={x.key} className="w-full">
+              {i > 0 && x.section && <div className={`mx-auto my-2 h-px w-6 ${dark ? "bg-white/10" : "bg-line"}`} />}
+              <Link
+                href={x.href}
+                aria-label={x.label}
+                aria-current={on ? "page" : undefined}
+                onMouseEnter={(e) => show(x.key, e.currentTarget)}
+                onMouseLeave={closeSoon}
+                onFocus={(e) => show(x.key, e.currentTarget)}
+                className={`nav-item mx-auto flex h-10 w-10 items-center justify-center rounded-[11px] border ${itemClass(on, dark)}`}
               >
-                <Link
-                  href={g.href}
-                  title={collapsed ? g.label : undefined}
-                  aria-current={on ? "page" : undefined}
-                  onFocus={(e) => hasLinks && open(g.key, e.currentTarget.parentElement as HTMLElement)}
-                  className={`nav-item flex h-9 min-w-0 flex-1 items-center gap-3 rounded-[10px] px-2.5 text-[13.5px] ${collapsed ? "justify-center" : ""} ${
-                    on
-                      ? "bg-white font-semibold text-brand"
-                      : g.soon
-                        ? "text-white/65 hover:bg-white/10 hover:text-white"
-                        : "font-medium text-white/90 hover:bg-white/10 hover:text-white"
-                  } ${hover?.key === g.key && !on ? "bg-white/10 text-white" : ""}`}
-                >
-                  <Icon name={g.icon} size={17} strokeWidth={on ? 2 : 1.7} />
-                  {!collapsed && <span className="min-w-0 flex-1 truncate">{g.label}</span>}
-                  {!collapsed && g.soon && !hasLinks && (
-                    <span className={`rounded-md px-1.5 py-px text-[10px] font-medium ${on ? "bg-chip text-brand" : "bg-white/10 text-white/70"}`}>Soon</span>
-                  )}
-                  {!collapsed && hasLinks && !mobile && <Icon name="next" size={14} className={on ? "text-brand/60" : "text-white/45"} />}
-                </Link>
-                {mobile && hasLinks && (
-                  <button
-                    type="button"
-                    onClick={() => setExpanded(isOpen ? null : g.key)}
-                    aria-expanded={isOpen}
-                    aria-label={`${isOpen ? "Hide" : "Show"} ${g.label} pages`}
-                    className="ml-1 inline-flex h-9 w-9 flex-none items-center justify-center rounded-[10px] text-white/70 hover:bg-white/10"
-                  >
-                    <Icon name="down" size={15} className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
-                  </button>
-                )}
-              </div>
-              {isOpen && g.links && (
-                <ul className="rise mb-1 ml-5 mt-0.5 flex flex-col gap-0.5 border-l border-white/15 pl-3">
-                  {g.links.map((l) => (
-                    <li key={l.href}>
-                      <Link
-                        href={l.href}
-                        className={`flex h-8 items-center gap-2 rounded-lg px-2 text-[13px] ${pathname === l.href ? "bg-white/15 font-semibold text-white" : "text-white/80 hover:bg-white/10"}`}
-                      >
-                        <span className="min-w-0 flex-1 truncate">{l.label}</span>
-                        {l.soon && <span className="rounded-md bg-white/10 px-1.5 py-px text-[10px] text-white/70">Soon</span>}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
+                <Icon name={x.icon} size={18} strokeWidth={1.7} />
+              </Link>
             </li>
           );
         })}
       </ul>
-
-      {panelGroup && hover && panelGroup.links && (
+      {g && hover && (
         <div
-          role="menu"
-          aria-label={`${panelGroup.label} pages`}
           ref={panel}
-          onMouseEnter={keepOpen}
-          onMouseLeave={leavePanel}
-          style={{ top: hover.top, left: hover.left }}
+          role="menu"
+          aria-label={`${g.label} pages`}
+          onMouseEnter={() => closeTimer.current && clearTimeout(closeTimer.current)}
+          onMouseLeave={closeSoon}
+          style={{ left: hover.left - 8, top: hover.itemTop - 8 }}
           className="flyout fixed z-[60] pl-2"
         >
-          {/* The padding on the left is an invisible bridge from the sidebar to the panel. */}
-          <div className={`${panelGroup.links.some((l) => l.hint) ? "w-[320px]" : "w-[260px]"} rounded-xl border border-line bg-white p-2 text-navy`}>
-          <div className="flex items-center gap-2 px-2.5 pb-2 pt-1.5">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-chip text-brand">
-              <Icon name={panelGroup.icon} size={15} />
-            </span>
-            <span className="text-[14px] font-semibold">{panelGroup.label}</span>
-          </div>
-          <ul className="flex max-h-[min(520px,calc(100vh-80px))] flex-col gap-0.5 overflow-y-auto">
-            {panelGroup.links.map((l) => {
-              const on = activeLink(pathname, panelGroup.links!) === l.href;
-              return (
-                <li key={l.href}>
-                  <Link
-                    role="menuitem"
-                    href={l.href}
-                    onClick={() => {
-                      insidePanel.current = false;
-                      setHover(null);
-                    }}
-                    className={`flex items-center gap-2 rounded-lg px-2.5 text-[13.5px] transition-colors ${l.hint ? "min-h-11 py-1.5" : "h-9"} ${on ? "bg-chip font-semibold text-brand" : "text-navy hover:bg-surface"}`}
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate">{l.label}</span>
-                      {l.hint && <span className={`block truncate text-[11.5px] font-normal ${on ? "text-brand/70" : "text-muted"}`}>{l.hint}</span>}
-                    </span>
-                    {l.soon && <span className="rounded-md bg-surface px-1.5 py-px text-[10px] font-medium text-muted">Soon</span>}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="w-[236px] rounded-2xl border border-line bg-[#fbfbfc] p-2 text-navy shadow-[var(--shadow-pop)]">
+            <div className="px-2.5 pb-1.5 pt-1 text-[11px] font-medium uppercase tracking-[0.06em] text-faint">{g.label}</div>
+            {g.links && g.links.length > 1 ? (
+              <Tree pathname={pathname} links={g.links} dark={false} onPick={() => setHover(null)} />
+            ) : (
+              <Link href={g.href} onClick={() => setHover(null)} className={`nav-item flex h-8 items-center rounded-[9px] border px-2.5 text-[13px] ${itemClass(g.key === current, false)}`}>
+                Open {g.label}
+              </Link>
+            )}
           </div>
         </div>
       )}

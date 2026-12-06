@@ -173,7 +173,7 @@ export function ChatRoom({
                     <div className={`group flex gap-3 rounded-xl px-2 py-1 hover:bg-white ${grouped ? "" : "mt-2"}`}>
                       <div className="w-9 flex-none">
                         {!grouped && (
-                          <span className={`inline-flex h-9 w-9 items-center justify-center rounded-xl text-[12px] font-semibold text-white ${bot ? "bg-[linear-gradient(135deg,#fdba74,#ea580c)]" : "bg-[linear-gradient(135deg,var(--color-brand-3),var(--color-brand))]"}`}>
+                          <span className={`inline-flex h-9 w-9 items-center justify-center rounded-xl text-[12px] font-semibold ${bot ? "bg-[#f8f1ea] text-[#6b4a2b]" : "bg-[#eef1f5] text-[#344054]"}`}>
                             {bot ? <Icon name="zap" size={15} /> : initials(m.authorName)}
                           </span>
                         )}

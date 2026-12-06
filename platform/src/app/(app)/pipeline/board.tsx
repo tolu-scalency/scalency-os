@@ -123,7 +123,7 @@ export function Board({ columns: initial, children, onOpen, fields }: { columns:
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="inline-flex h-8 w-8 flex-none items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--color-brand-3),var(--color-brand))] text-[11.5px] font-semibold text-white">
+                      <span className="inline-flex h-8 w-8 flex-none items-center justify-center rounded-full bg-[#eef1f5] text-[11.5px] font-semibold text-[#344054]">
                         {card.initials}
                       </span>
                       <span className="min-w-0 flex-1">

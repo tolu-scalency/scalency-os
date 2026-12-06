@@ -192,7 +192,7 @@ export default async function PhonePage({ searchParams }: { searchParams: Promis
                   return (
                     <li key={r.id} className="flex flex-col gap-2 px-4 py-3.5 sm:px-5">
                       <div className="flex items-center gap-3">
-                        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${r.ai ? "bg-[linear-gradient(135deg,var(--color-brand-3),var(--color-brand))] text-white" : missed ? "bg-bad-bg text-bad" : "bg-chip text-brand"}`}>
+                        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${r.ai ? "border border-line bg-white text-[#344054]" : missed ? "bg-bad-bg text-bad" : "bg-chip text-brand"}`}>
                           <Icon name={r.ai ? "spark" : "phone"} size={16} />
                         </span>
                         <div className="min-w-0 flex-1">

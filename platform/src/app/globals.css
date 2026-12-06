@@ -14,16 +14,17 @@
   --color-brand-dark: #0848b5;
   --color-brand-2: #29b0f8;
   --color-brand-3: #55e3ec;
-  --color-navy: #0b2447;
-  --color-ink: #061a3a;
-  --color-muted: #5b6b82;
-  --color-faint: #8b98ab;
-  --color-tint: #eef5fe;
-  --color-chip: #e7f1fe;
-  --color-surface: #f5f7fb;
-  --color-canvas: #f3f6fa;
-  --color-line: #e5ebf2;
-  --color-line-strong: #d3dde9;
+  /* Text and surfaces are quiet neutrals; blue is kept for the main button and links. */
+  --color-navy: #141a26;
+  --color-ink: #0c111b;
+  --color-muted: #5f6b7a;
+  --color-faint: #98a2b3;
+  --color-tint: #f5f7fa;
+  --color-chip: #f1f3f6;
+  --color-surface: #f6f7f9;
+  --color-canvas: #f4f5f7;
+  --color-line: #eaecf0;
+  --color-line-strong: #dcdfe5;
   --color-ok: #0f7b4f;
   --color-ok-bg: #e4f6ed;
   --color-warn: #8a5a00;
@@ -41,8 +42,9 @@
   --app-h: calc(100dvh - 64px - var(--nav-h));
   color-scheme: light;
   --gradient: linear-gradient(90deg, #55e3ec 0%, #29b0f8 50%, #0a5fe3 100%);
-  --shadow-card: 0 1px 2px rgba(11, 36, 71, 0.04);
-  --shadow-pop: 0 2px 6px rgba(11, 36, 71, 0.06), 0 24px 48px -16px rgba(11, 36, 71, 0.25);
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.03);
+  --shadow-raise: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.04);
+  --shadow-pop: 0 2px 6px rgba(16, 24, 40, 0.05), 0 20px 40px -16px rgba(16, 24, 40, 0.18);
 }
 
 body {
@@ -50,17 +52,18 @@ body {
   color: var(--color-navy);
   font-family: var(--font-sans);
   line-height: 1.5;
-  letter-spacing: -0.006em;
+  letter-spacing: -0.011em;
+  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: rgba(41, 176, 248, 0.25);
+  background: color-mix(in srgb, var(--color-brand) 18%, transparent);
 }
 
 /* Keyboard focus that's easy to see but never ugly. */
 :focus-visible {
-  outline: 2px solid var(--color-sky);
+  outline: 2px solid color-mix(in srgb, var(--color-brand) 55%, transparent);
   outline-offset: 2px;
   border-radius: 8px;
 }
@@ -69,16 +72,15 @@ body {
 @utility card {
   background: #ffffff;
   border: 1px solid var(--color-line);
-  border-radius: 12px;
+  border-radius: 14px;
   box-shadow: var(--shadow-card);
 }
 
 /* Small uppercase label used sparingly above headings. */
 @utility eyebrow {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-faint);
 }
@@ -119,23 +121,24 @@ body {
   }
 }
 
-/* Secondary button: white with a hairline border. */
+/* Secondary button: white with a hairline border, grey on hover (blue is only for the main action). */
 @utility btn-ghost {
   background: #ffffff;
   color: var(--color-navy);
   border: 1px solid var(--color-line-strong);
-  transition: border-color 0.15s ease, color 0.15s ease;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
   &:hover {
-    border-color: var(--color-brand);
-    color: var(--color-brand);
+    background: var(--color-surface);
+    border-color: #cfd4dc;
   }
 }
 
 /* Form fields. */
 @utility field {
   width: 100%;
-  min-height: 36px;
-  border-radius: 8px;
+  min-height: 38px;
+  border-radius: 10px;
   border: 1px solid var(--color-line-strong);
   background: #ffffff;
   padding: 0 10px;
@@ -147,44 +150,28 @@ body {
     color: var(--color-faint);
   }
   &:focus {
-    border-color: var(--color-brand);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 12%, transparent);
+    border-color: color-mix(in srgb, var(--color-brand) 60%, #ffffff);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 10%, transparent);
   }
 }
 
-/* Gradient icon tiles. One colour per kind of thing, so screens are easy to scan. */
+/* Icon tiles: one calm, neutral look (white square, hairline border, dark icon) so screens stay quiet. */
 @utility tile {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  color: var(--color-brand);
-  background: #eaf2fc;
+  color: #344054;
+  background: #ffffff;
+  border: 1px solid var(--color-line);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
 }
-@utility tile-violet {
-  background: #eef0fe;
-  color: #4f46e5;
-}
-@utility tile-orange {
-  background: #fff1e6;
-  color: #c2410c;
-}
-@utility tile-green {
-  background: #e6f6ef;
-  color: #047857;
-}
-@utility tile-pink {
-  background: #fbeefd;
-  color: #a21caf;
-}
-@utility tile-red {
-  background: #fdecea;
-  color: #b42318;
-}
-@utility tile-grey {
-  background: #eef1f5;
-  color: #475569;
-}
+@utility tile-violet { color: #344054; }
+@utility tile-orange { color: #344054; }
+@utility tile-green { color: #067647; }
+@utility tile-pink { color: #344054; }
+@utility tile-red { color: #b42318; }
+@utility tile-grey { color: #475467; }
 
 /* Loading placeholders that shimmer instead of sitting still. */
 @keyframes shimmer {
@@ -193,7 +180,7 @@ body {
 }
 @utility skeleton {
   border-radius: 12px;
-  background: linear-gradient(90deg, #eef2f7 0%, #f7f9fc 40%, #eef2f7 80%);
+  background: linear-gradient(90deg, #eff1f4 0%, #f7f8fa 40%, #eff1f4 80%);
   background-size: 800px 100%;
   animation: shimmer 1.3s ease-in-out infinite;
 }
@@ -298,7 +285,7 @@ a.card:hover,
 /* The pipeline's sideways scroll bar: easy to see and grab. */
 .board-scroll {
   scrollbar-width: auto;
-  scrollbar-color: #b8c4d6 transparent;
+  scrollbar-color: #c9ced6 transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -326,22 +313,19 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The app's canvas: a faint grid that fades out down the page (ClinicRx-style, our colours). */
+/* The app's canvas: plain and calm. */
 .app-grid {
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--color-brand) 4.5%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--color-brand) 4.5%, transparent) 1px, transparent 1px);
-  background-size: 32px 32px;
-  background-position: -1px -1px;
-  mask-image: none;
-  background-attachment: local;
-}
-.app-grid > * {
-  background: linear-gradient(180deg, transparent 0, transparent 360px, var(--color-canvas) 900px);
+  background: var(--color-canvas);
 }
 
 /* Printing an audit report: just the report. */
 @media print {
   aside, header, nav, .print\:hidden { display: none !important; }
   .app-grid { background: none !important; }
+}
+
+/* Thin, quiet scroll bars inside panels. */
+.quiet-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #d5d9e0 transparent;
 }

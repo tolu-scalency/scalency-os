@@ -9,9 +9,9 @@ import { createClient } from "@/lib/supabase/browser";
 
 // Step 1 of joining: name, email and password. The next steps (about you, your business,
 // your goals) are on /welcome, straight after this.
-export function SignupForm() {
+export function SignupForm({ name = "", email = "" }: { name?: string; email?: string }) {
   const router = useRouter();
-  const [form, setForm] = useState({ fullName: "", email: "", password: "" });
+  const [form, setForm] = useState({ fullName: name, email, password: "" });
   const [state, setState] = useState<"idle" | "busy" | "confirm">("idle");
   const [message, setMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);

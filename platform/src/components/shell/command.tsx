@@ -61,7 +61,7 @@ export function CommandBar({ open, onClose, permissions = [] }: { open: boolean;
             run: () => startThinking(async () => setAnswer(await askAI(q).catch(() => ({ notice: "The AI assistant couldn't be reached. Please try again." })))),
             node: (
               <>
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[linear-gradient(135deg,#a5b4fc,#4f46e5)] text-white"><Icon name="spark" size={15} /></span>
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-white text-[#344054]"><Icon name="spark" size={15} /></span>
                 <span className="min-w-0 flex-1 truncate">Ask AI: <strong>{q}</strong></span>
               </>
             ),
@@ -73,7 +73,7 @@ export function CommandBar({ open, onClose, permissions = [] }: { open: boolean;
       run: () => go(`/contacts/${shortId(p.id)}`),
       node: (
         <>
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--color-brand-3),var(--color-brand))] text-[11px] font-semibold text-white">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#eef1f5] text-[11px] font-semibold text-[#344054]">
             {p.name.split(" ").map((x) => x[0]).slice(0, 2).join("")}
           </span>
           <span className="min-w-0 flex-1">
@@ -136,7 +136,7 @@ export function CommandBar({ open, onClose, permissions = [] }: { open: boolean;
         </div>
 
         {(thinking || answer) && (
-          <div className="border-b border-line bg-[linear-gradient(180deg,#f5f7ff,#ffffff)] px-5 py-4">
+          <div className="border-b border-line bg-white px-5 py-4">
             <div className="mb-1.5 flex items-center gap-2 text-[12px] font-semibold text-[#4f46e5]">
               <Icon name="spark" size={14} /> AI assistant
             </div>

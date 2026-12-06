@@ -93,7 +93,7 @@ export function Qa({ setterId, graded, runs, waiting }: { setterId: string; grad
       {tab === "lab" && (
         <>
           <section className="grid gap-3 md:grid-cols-4">
-            <div className={`card col-span-full p-5 md:col-span-1 ${ready ? "bg-[linear-gradient(135deg,var(--color-brand-dark),var(--color-brand))] text-white" : ""}`}>
+            <div className={`card col-span-full p-5 md:col-span-1 ${ready ? "bg-navy text-white" : ""}`}>
               <div className={`text-[12px] font-semibold uppercase tracking-[0.1em] ${ready ? "text-white/75" : "text-muted"}`}>Ready to go live?</div>
               <div className="mt-2 text-[22px] font-semibold">{ready ? "Yes" : done.length < 50 ? "Run all 50 tests" : "Not yet"}</div>
               <div className={`mt-1 text-[12px] ${ready ? "text-white/75" : "text-muted"}`}>Spec: 48 of 50 pass, no compliance breaches.</div>
@@ -212,7 +212,7 @@ export function Qa({ setterId, graded, runs, waiting }: { setterId: string; grad
                       <span className={`font-mono font-semibold ${v != null ? tone(v) : ""}`}>{v ?? "–"}</span>
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-surface">
-                      <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--color-brand-2),var(--color-brand))]" style={{ width: `${v ?? 0}%` }} />
+                      <div className="h-full rounded-full bg-navy/80" style={{ width: `${v ?? 0}%` }} />
                     </div>
                   </div>
                 );

@@ -106,7 +106,7 @@ Based on ${i.enquiries} enquiries and ${i.missedCalls} missed calls a week, an a
 
       <section className="flex flex-col gap-4">
         <div className="card overflow-hidden">
-          <div className="bg-[linear-gradient(135deg,var(--color-brand-dark)_0%,var(--color-brand)_70%,var(--color-brand-2)_130%)] p-6 text-white">
+          <div className="bg-navy p-6 text-white">
             <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/70">Revenue won back each month</div>
             <div className="mt-2 font-mono text-[44px] font-semibold leading-none tracking-tight">{money(r.gain)}</div>
             <div className="mt-2 text-[13px] text-white/80">{money(r.gain * 12)} a year</div>
@@ -135,7 +135,7 @@ Based on ${i.enquiries} enquiries and ${i.missedCalls} missed calls a week, an a
                   <span className="font-mono font-semibold">{money(v)}</span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-surface">
-                  <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--color-brand-2),var(--color-brand))]" style={{ width: `${r.gain ? Math.max(2, (v / r.gain) * 100) : 0}%` }} />
+                  <div className="h-full rounded-full bg-navy/80" style={{ width: `${r.gain ? Math.max(2, (v / r.gain) * 100) : 0}%` }} />
                 </div>
               </div>
             ))}

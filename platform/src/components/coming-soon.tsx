@@ -72,7 +72,7 @@ function Preview({ icon }: { icon: Parameters<typeof Icon>[0]["name"] }) {
         <div className="flex flex-col gap-2.5">
           {[78, 62, 88, 54].map((w, i) => (
             <div key={i} className="flex items-center gap-3 rounded-xl bg-surface p-3">
-              <span className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-white ${i === 0 ? "bg-[linear-gradient(135deg,var(--color-brand-3),var(--color-brand))]" : "bg-line-strong"}`}>
+              <span className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-white ${i === 0 ? "bg-navy" : "bg-line-strong"}`}>
                 {i === 0 && <Icon name={icon} size={15} />}
               </span>
               <span className="flex flex-1 flex-col gap-1.5">

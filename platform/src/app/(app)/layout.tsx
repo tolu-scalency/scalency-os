@@ -41,6 +41,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         testMode: test,
         logo: ws.account.branding.logo,
         hiddenNav: ws.account.branding.hidden,
+        menuDark: ws.account.branding.sidebar === "dark",
       }}
     >
       {children}

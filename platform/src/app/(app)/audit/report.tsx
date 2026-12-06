@@ -81,7 +81,7 @@ export function AiAudit({ accountId, saved }: { accountId: string; saved: SavedA
 
       {report && (
         <article className="audit-print flex flex-col gap-5">
-          <section className="overflow-hidden rounded-[24px] bg-[linear-gradient(135deg,#0a3fa6,#0a5fe3_60%,#29b0f8)] p-6 text-white sm:p-8">
+          <section className="overflow-hidden rounded-[24px] bg-navy p-6 text-white sm:p-8">
             <div className="font-mono text-[11.5px] uppercase tracking-[0.14em] text-white/75">AI opportunity audit · {business}</div>
             <h2 className="mt-3 max-w-[820px] text-[22px] font-semibold leading-tight tracking-[-0.03em] sm:text-[22px]">{report.headline}</h2>
             <p className="mt-3 max-w-[820px] text-[15px] leading-relaxed text-white/85">{report.summary}</p>
@@ -151,7 +151,7 @@ export function AiAudit({ accountId, saved }: { accountId: string; saved: SavedA
             {report.roadmap.map((r, i) => (
               <div key={r.phase} className="card p-5">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[linear-gradient(135deg,#55e3ec,#0a5fe3)] font-mono text-[13px] font-semibold text-white">{i + 1}</span>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-navy font-mono text-[13px] font-semibold text-white">{i + 1}</span>
                   <span className="text-[14.5px] font-semibold">{r.phase}</span>
                 </div>
                 <ul className="mt-3 flex flex-col gap-2">
