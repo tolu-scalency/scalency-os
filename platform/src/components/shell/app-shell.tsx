@@ -219,6 +219,8 @@ function Sidebar({ pathname, user, collapsed, onToggle, onCommand, mobile = fals
   return (
     <nav
       aria-label="Main"
+      onPointerMove={tone === "colour" ? followPointer : undefined}
+      onPointerLeave={tone === "colour" ? (e) => e.currentTarget.style.setProperty("--glow-o", "0") : undefined}
       className={`relative isolate flex h-full flex-col overflow-hidden rounded-[20px] border ${tone === "colour" ? "sidebar-blue border-white/10 text-white" : dark ? "border-white/[0.06] bg-[#11151d] text-white" : "border-line bg-[#fbfbfc] text-navy"} shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_-12px_rgba(16,24,40,0.10)] ${mobile ? "rounded-none border-0 sm:rounded-r-[20px]" : ""}`}
     >
       {tone === "colour" && <MenuGlow />}
@@ -622,10 +624,20 @@ function PhoneButton() {
   );
 }
 
-/** Soft light that drifts slowly behind the blue menu. */
+/** Moves the menu's light to the pointer. Writes CSS variables straight on the menu, so nothing re-renders. */
+function followPointer(e: React.PointerEvent<HTMLElement>) {
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty("--glow-x", `${e.clientX - r.left}px`);
+  el.style.setProperty("--glow-y", `${e.clientY - r.top}px`);
+  el.style.setProperty("--glow-o", "1");
+}
+
+/** Soft light behind the blue menu: it drifts slowly, and a brighter glow follows your pointer. */
 function MenuGlow() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <span className="menu-pointer-glow" />
       <span className="menu-orb menu-orb-1" />
       <span className="menu-orb menu-orb-2" />
       <span className="menu-orb menu-orb-3" />
