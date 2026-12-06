@@ -41,7 +41,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         testMode: test,
         logo: ws.account.branding.logo,
         hiddenNav: ws.account.branding.hidden,
-        menuDark: ws.account.branding.sidebar === "dark",
+        menuTone: ws.account.branding.sidebar,
       }}
     >
       {children}
@@ -62,6 +62,6 @@ async function testInbox(accountId: string, on: boolean) {
 /** The workspace's working numbers, for the browser phone. */
 async function phoneLines(accountId: string): Promise<PhoneLine[]> {
   const supabase = await createClient();
-  const { data } = await supabase.from("phone_numbers").select("id, number, label, provider").eq("account_id", accountId).eq("status", "active").order("created_at");
-  return (data ?? []).map((n) => ({ id: n.id as string, number: n.number as string, label: (n.label as string) ?? "", practice: n.provider === "practice" }));
+  const { data } = await supabase.from("phone_numbers").select("id, number, label, provider, record_calls").eq("account_id", accountId).eq("status", "active").order("created_at");
+  return (data ?? []).map((n) => ({ id: n.id as string, number: n.number as string, label: (n.label as string) ?? "", practice: n.provider === "practice", record: n.record_calls !== false }));
 }

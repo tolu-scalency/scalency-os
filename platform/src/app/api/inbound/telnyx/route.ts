@@ -8,7 +8,7 @@ import { callAction, decodeState, encodeState, verifySignature } from "@/lib/pho
 type P = Record<string, unknown>;
 type Admin = NonNullable<ReturnType<typeof adminClient>>;
 
-const CALL_COLS = "id, account_id, contact_id, phone_number_id, direction, status, answered_at, ended_at, to_number, from_number, test_call";
+const CALL_COLS = "id, account_id, contact_id, phone_number_id, direction, status, answered_at, ended_at, to_number, from_number, test_call, record_requested";
 
 export async function POST(req: Request) {
   const raw = await req.text();
@@ -98,12 +98,16 @@ async function answered(admin: Admin, p: P) {
   const call = await findCall(admin, p);
   if (!call || call.answered_at || call.ended_at) return;
   await admin.from("calls").update({ status: "in_progress", answered_at: new Date().toISOString() }).eq("id", call.id);
-  let record = true;
-  if (call.phone_number_id) {
+  // The caller's choice in the dialler wins; otherwise the number's own setting.
+  let record = typeof call.record_requested === "boolean" ? call.record_requested : true;
+  if (typeof call.record_requested !== "boolean" && call.phone_number_id) {
     const { data: line } = await admin.from("phone_numbers").select("record_calls").eq("id", call.phone_number_id).maybeSingle();
     record = line?.record_calls !== false;
   }
-  if (record) await callAction(p.call_control_id as string, "record_start", { format: "mp3", channels: "dual", client_state: encodeState(call.id as string) });
+  if (record) {
+    await callAction(p.call_control_id as string, "record_start", { format: "mp3", channels: "dual", client_state: encodeState(call.id as string) });
+    await admin.from("calls").update({ recording_on: true }).eq("id", call.id);
+  }
 }
 
 function outcomeFor(call: { direction: string; answered_at: string | null }, cause: string) {
@@ -120,7 +124,7 @@ async function hungUp(admin: Admin, p: P) {
   const now = new Date();
   const status = outcomeFor(call as { direction: string; answered_at: string | null }, String(p.hangup_cause ?? ""));
   const secs = call.answered_at ? Math.max(0, Math.round((now.getTime() - new Date(call.answered_at as string).getTime()) / 1000)) : 0;
-  await admin.from("calls").update({ status, ended_at: now.toISOString(), duration_seconds: secs }).eq("id", call.id);
+  await admin.from("calls").update({ status, ended_at: now.toISOString(), duration_seconds: secs, recording_on: false }).eq("id", call.id);
   if (!call.contact_id) return;
   const mins = secs >= 60 ? `${Math.floor(secs / 60)} min ${secs % 60} sec` : `${secs} sec`;
   const summary =

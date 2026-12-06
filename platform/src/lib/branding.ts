@@ -1,8 +1,9 @@
 // A workspace's own look: logo, colour, sidebar style and font. Blank means Scalency's.
 
 export type FontKey = "geist" | "inter" | "poppins" | "montserrat" | "dm_sans" | "manrope" | "nunito" | "lato";
-/** "colour" is the light floating menu (the name is kept for saved settings); "dark" is the dark one. */
-export type SidebarStyle = "colour" | "dark";
+/** The floating menu: "colour" is the blue gradient with a moving glow (the default, following the
+ * workspace colour), "light" is white, "dark" is near-black. */
+export type SidebarStyle = "colour" | "light" | "dark";
 export type Branding = { logo: string | null; color: string | null; sidebar: SidebarStyle; font: FontKey; hidden: string[] };
 
 export const DEFAULT_COLOR = "#0a5fe3";
@@ -39,7 +40,7 @@ export function cleanBranding(raw: unknown): Branding {
   return {
     logo,
     color: color === DEFAULT_COLOR ? null : color,
-    sidebar: o.sidebar === "dark" ? "dark" : "colour",
+    sidebar: o.sidebar === "dark" || o.sidebar === "light" ? o.sidebar : "colour",
     // Inter is the app's font. Older workspaces saved "geist" as the default; they get Inter too.
     font: FONTS.some((f) => f.id === o.font) ? (o.font as FontKey) : "inter",
     // Menu sections this workspace has chosen to hide (Home and Settings always show).
@@ -72,6 +73,11 @@ export function brandStyle(b: Branding): Record<string, string> {
     style["--color-chip"] = shade(c, 0.9);
     style["--color-tint"] = shade(c, 0.95);
     style["--gradient"] = `linear-gradient(90deg, ${three} 0%, ${two} 50%, ${c} 100%)`;
+  }
+  if (b.color) {
+    style["--sidebar-from"] = shade(c, -0.35);
+    style["--sidebar-to"] = c;
+    style["--sidebar-glow"] = `${shade(c, 0.5)}38`;
   }
   style["--font-sans"] = `var(--font-${b.font.replace("_", "-")}), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
   return style;

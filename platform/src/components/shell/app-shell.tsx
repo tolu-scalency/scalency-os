@@ -10,6 +10,7 @@ import { ActionForm, SubmitButton } from "@/components/action-form";
 import { acceptInvite, createWorkspace, switchWorkspace } from "@/app/(app)/workspace-actions";
 import { CommandBar } from "./command";
 import { NavList } from "./nav-list";
+import { usePhone } from "@/components/phone/phone-provider";
 import { NAV, SETTINGS_NAV, navFor, permForPath } from "@/lib/nav";
 import { createClient } from "@/lib/supabase/browser";
 
@@ -52,8 +53,8 @@ export type ShellUser = {
   logo?: string | null;
   /** Menu sections the workspace has hidden. */
   hiddenNav?: string[];
-  /** The workspace chose the dark menu (light is the default). */
-  menuDark?: boolean;
+  /** The menu's look: blue gradient (default), light or dark. */
+  menuTone?: "colour" | "light" | "dark";
   /** Set while the workspace is in test mode: where lead messages go instead. */
   testMode?: { email: string | null; phone: string | null } | null;
 };
@@ -210,15 +211,17 @@ function MobileTabBar({ pathname, onMore }: { pathname: string; onMore: () => vo
 }
 
 function Sidebar({ pathname, user, collapsed, onToggle, onCommand, mobile = false }: { pathname: string; user: ShellUser; collapsed: boolean; onToggle: () => void; onCommand: () => void; mobile?: boolean }) {
-  const dark = Boolean(user.menuDark);
+  const tone = user.menuTone ?? "colour";
+  const dark = tone !== "light";
   const menu = navFor(user.permissions);
   const inSettings = pathname === "/settings" || pathname.startsWith("/settings/");
   const muted = dark ? "text-white/55" : "text-faint";
   return (
     <nav
       aria-label="Main"
-      className={`flex h-full flex-col overflow-hidden rounded-[20px] border ${dark ? "border-white/[0.06] bg-[#11151d] text-white" : "border-line bg-[#fbfbfc] text-navy"} shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_-12px_rgba(16,24,40,0.10)] ${mobile ? "rounded-none border-0 sm:rounded-r-[20px]" : ""}`}
+      className={`relative isolate flex h-full flex-col overflow-hidden rounded-[20px] border ${tone === "colour" ? "sidebar-blue border-white/10 text-white" : dark ? "border-white/[0.06] bg-[#11151d] text-white" : "border-line bg-[#fbfbfc] text-navy"} shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_-12px_rgba(16,24,40,0.10)] ${mobile ? "rounded-none border-0 sm:rounded-r-[20px]" : ""}`}
     >
+      {tone === "colour" && <MenuGlow />}
       {/* Logo and fold button */}
       <div className={`flex flex-none items-center px-4 pb-3 pt-4 ${collapsed ? "flex-col gap-3 px-0" : "justify-between"}`}>
         <Link href="/dashboard" className={`flex min-w-0 items-center ${collapsed ? "" : "flex-1 pr-2"}`} aria-label={`${user.workspace} home`} title={user.workspace}>
@@ -255,7 +258,7 @@ function Sidebar({ pathname, user, collapsed, onToggle, onCommand, mobile = fals
           <button
             type="button"
             onClick={onCommand}
-            className={`flex h-10 w-full items-center gap-2.5 rounded-[11px] border px-3 text-left text-[13.5px] transition-colors ${dark ? "border-white/10 bg-white/[0.04] text-white/55 hover:bg-white/[0.07]" : "border-line bg-white text-faint hover:border-line-strong"}`}
+            className={`flex h-10 w-full items-center gap-2.5 rounded-[11px] border px-3 text-left text-[13.5px] transition-colors ${dark ? "border-white/15 bg-white/[0.08] text-white/70 hover:bg-white/[0.12]" : "border-line bg-white text-faint hover:border-line-strong"}`}
           >
             <Icon name="search" size={16} />
             <span className="flex-1">Search…</span>
@@ -267,9 +270,9 @@ function Sidebar({ pathname, user, collapsed, onToggle, onCommand, mobile = fals
         <Link
           href="/contacts"
           title="New leads in the last 7 days"
-          className={`flex items-center gap-3 rounded-[12px] border transition-colors ${dark ? "border-white/10 bg-white/[0.04] hover:bg-white/[0.07]" : "border-line bg-white hover:border-line-strong"} ${collapsed ? "h-10 w-10 justify-center" : "p-2"}`}
+          className={`flex items-center gap-3 rounded-[12px] border transition-colors ${dark ? "border-white/15 bg-white/[0.08] hover:bg-white/[0.12]" : "border-line bg-white hover:border-line-strong"} ${collapsed ? "h-10 w-10 justify-center" : "p-2"}`}
         >
-          <span className={`inline-flex min-w-8 items-center justify-center rounded-[9px] px-1.5 text-[15px] font-semibold tabular-nums ${collapsed ? "h-8" : "h-9"} ${dark ? "bg-white/10 text-turquoise" : "bg-chip text-brand-dark"}`}>{user.leadsThisWeek}</span>
+          <span className={`inline-flex min-w-8 items-center justify-center rounded-[9px] px-1.5 text-[15px] font-semibold tabular-nums ${collapsed ? "h-8" : "h-9"} ${dark ? "bg-white/15 text-white" : "bg-chip text-brand-dark"}`}>{user.leadsThisWeek}</span>
           {!collapsed && (
             <>
               <span className="min-w-0 flex-1">
@@ -286,7 +289,7 @@ function Sidebar({ pathname, user, collapsed, onToggle, onCommand, mobile = fals
         </Link>
       </div>
 
-      <NavList pathname={pathname} collapsed={collapsed} mobile={mobile} dark={dark} groups={menu.nav.filter((g) => !user.hiddenNav?.includes(g.key))} />
+      <NavList pathname={pathname} collapsed={collapsed} mobile={mobile} dark={dark} tone={tone} groups={menu.nav.filter((g) => !user.hiddenNav?.includes(g.key))} />
 
       <div className={`flex flex-none flex-col gap-1 border-t px-3 pb-3 pt-2 ${dark ? "border-white/[0.06]" : "border-line"}`}>
         {menu.settings && (
@@ -295,10 +298,10 @@ function Sidebar({ pathname, user, collapsed, onToggle, onCommand, mobile = fals
             aria-current={inSettings ? "page" : undefined}
             title="Settings"
             className={`nav-item flex h-9 items-center gap-2.5 rounded-[10px] border px-2.5 text-[13.5px] ${collapsed ? "mx-auto w-10 justify-center px-0" : ""} ${
-              dark ? (inSettings ? "border-transparent bg-white/10 font-semibold" : "border-transparent text-white/70 hover:bg-white/[0.06] hover:text-white") : inSettings ? "border-line bg-white font-semibold shadow-[var(--shadow-raise)]" : "border-transparent text-[#3d4655] hover:bg-[#f0f1f4]"
+              tone === "colour" ? (inSettings ? "border-transparent bg-white font-semibold text-navy shadow-[0_6px_16px_-8px_rgba(0,0,0,0.35)]" : "border-transparent text-white/80 hover:bg-white/10 hover:text-white") : dark ? (inSettings ? "border-transparent bg-white/10 font-semibold" : "border-transparent text-white/70 hover:bg-white/[0.06] hover:text-white") : inSettings ? "border-line bg-white font-semibold shadow-[var(--shadow-raise)]" : "border-transparent text-[#3d4655] hover:bg-[#f0f1f4]"
             }`}
           >
-            <Icon name="settings" size={17} strokeWidth={1.7} className={inSettings ? (dark ? "text-turquoise" : "text-brand") : dark ? "" : "text-[#667085]"} />
+            <Icon name="settings" size={17} strokeWidth={1.7} className={inSettings ? (tone === "dark" ? "text-turquoise" : "text-brand") : dark ? "" : "text-[#667085]"} />
             {!collapsed && "Settings"}
           </Link>
         )}
@@ -418,6 +421,9 @@ function TopBar({ user, onMenu, onCommand }: { user: ShellUser; onMenu: () => vo
         >
           <Icon name="search" size={18} />
         </button>
+        {user.permissions.includes("calls.make") && (
+          <PhoneButton />
+        )}
         <button
           type="button"
           onClick={onCommand}
@@ -504,7 +510,7 @@ function WorkspaceSwitcher({ user, collapsed, dark }: { user: ShellUser; collaps
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         title={user.workspace}
-        className={`flex items-center gap-2.5 rounded-[12px] border text-left transition-colors ${dark ? "border-white/10 bg-white/[0.04] hover:bg-white/[0.07]" : "border-line bg-white hover:border-line-strong"} ${collapsed ? "h-10 w-10 justify-center" : "w-full p-2"}`}
+        className={`flex items-center gap-2.5 rounded-[12px] border text-left transition-colors ${dark ? "border-white/15 bg-white/[0.08] hover:bg-white/[0.12]" : "border-line bg-white hover:border-line-strong"} ${collapsed ? "h-10 w-10 justify-center" : "w-full p-2"}`}
       >
         <span className={`relative inline-flex h-8 w-8 flex-none items-center justify-center rounded-[9px] text-[13px] font-semibold ${dark ? "bg-white/10 text-white" : "bg-chip text-brand-dark"} ${collapsed ? "h-7 w-7" : ""}`}>
           {user.workspace.charAt(0).toUpperCase()}
@@ -601,5 +607,28 @@ function NoAccess() {
         <Icon name="home" size={15} /> Go to Home
       </Link>
     </main>
+  );
+}
+
+/** The phone button in the top bar: opens the floating dialler on any page. */
+function PhoneButton() {
+  const { openDialler, busy } = usePhone();
+  return (
+    <button type="button" onClick={() => openDialler()} aria-label="Open the dialler" title="Make a call" className="btn-ghost relative inline-flex h-10 items-center gap-2 rounded-[11px] px-3 text-[13.5px] font-medium">
+      <Icon name="phone" size={16} className="text-brand" />
+      <span className="hidden md:inline">Call</span>
+      {busy && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 animate-pulse rounded-full bg-[#18C29C] ring-2 ring-canvas" />}
+    </button>
+  );
+}
+
+/** Soft light that drifts slowly behind the blue menu. */
+function MenuGlow() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <span className="menu-orb menu-orb-1" />
+      <span className="menu-orb menu-orb-2" />
+      <span className="menu-orb menu-orb-3" />
+    </div>
   );
 }

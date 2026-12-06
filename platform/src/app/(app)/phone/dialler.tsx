@@ -17,11 +17,12 @@ export function Dialler({ to: start, contactId, name, testMode }: { to: string; 
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const chosen = lines.find((l) => l.id === line);
+  const [record, setRecord] = useState(chosen?.record ?? true);
 
   async function go() {
     setError(null);
     setPending(true);
-    const err = await call(to, { lineId: line, contactId: to === start ? contactId : null, name: to === start ? name : null });
+    const err = await call(to, { lineId: line, contactId: to === start ? contactId : null, name: to === start ? name : null, record });
     setPending(false);
     if (err) setError(err);
   }
@@ -68,13 +69,20 @@ export function Dialler({ to: start, contactId, name, testMode }: { to: string; 
       </div>
       <label className="text-[12.5px] font-semibold text-muted">
         Call from
-        <select value={line} onChange={(e) => setLine(e.target.value)} className="field mt-1 w-full">
+        <select value={line} onChange={(e) => { setLine(e.target.value); setRecord(lines.find((l) => l.id === e.target.value)?.record ?? true); }} className="field mt-1 w-full">
           {lines.map((l) => (
             <option key={l.id} value={l.id}>
               {l.label ? `${l.label} · ` : ""}{l.number}{l.practice ? " (practice)" : ""}
             </option>
           ))}
         </select>
+      </label>
+      <label className="flex items-center justify-between rounded-xl border border-line px-3 py-2.5 text-[13px]">
+        <span className="flex items-center gap-2">
+          <span className={`h-2 w-2 rounded-full ${record ? "bg-[#e5484d]" : "bg-line-strong"}`} />
+          Record this call
+        </span>
+        <input type="checkbox" checked={record} onChange={(e) => setRecord(e.target.checked)} className="h-4 w-4 accent-[var(--color-brand)]" />
       </label>
       {error && <p className="rounded-lg bg-bad-bg px-3 py-2 text-[12.5px] text-bad">{error}</p>}
       <div className="flex gap-2">
