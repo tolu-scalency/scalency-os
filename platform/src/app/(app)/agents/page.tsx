@@ -1,19 +1,17 @@
 import { shortId } from "@/lib/short-id-shared";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { can, getWorkspace } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/icon";
-import { Page, PageHeader, Pill, Tile } from "@/components/ui";
+import { Page, PageHeader, Tile } from "@/components/ui";
 import { createSetter } from "./actions";
+import { SetterList, type SetterRow } from "./setter-list";
 
 export const metadata: Metadata = { title: "AI setter" };
 
 function daysAgo(n: number) {
   return new Date(Date.now() - n * 86400000).toISOString();
 }
-
-const STATUS = { off: { label: "Off", tone: "neutral" }, test: { label: "Test mode", tone: "amber" }, live: { label: "Live", tone: "green" } } as const;
 
 // AI setters: an AI that texts new leads straight away, answers their questions and
 // books them into the calendar, following the agency's setter SOP.
@@ -47,13 +45,13 @@ export default async function AgentsPage({ searchParams }: { searchParams: Promi
         <div className="card flex flex-col items-center gap-4 p-6 text-center">
           <Tile icon="spark" size={52} />
           <div>
-            <h2 className="text-[19px] font-semibold">Your AI patient coordinator</h2>
+            <h2 className="text-[19px] font-semibold">Your AI appointment setter</h2>
             <p className="mx-auto mt-1.5 max-w-xl text-[14px] leading-relaxed text-muted">
-              It follows the setter SOP: value first, a yes/no question, permission before explaining, one more yes, then two real times from your calendar. It hands over to your team when it should and never gives medical advice.
+              It follows a proven setter script: value first, a yes or no question, permission before explaining, then two real times from your calendar. It hands over to your team when it should.
             </p>
           </div>
           <ul className="grid max-w-2xl gap-2 text-left text-[13.5px] sm:grid-cols-2">
-            {["Texts new leads within a minute, in opening hours", "Answers pain, downtime, price and financing questions", "Books the consultation into your GHL calendar", "Follows up on day 1, 3, 5, 8, 12 and 16", "Creates tasks for calls, Instagram DMs and videos", "Stops at once when someone says no"].map((t) => (
+            {["Texts new leads within a minute, in opening hours", "Answers questions about your services and prices", "Books the call into your Scalency calendar", "Follows up on day 1, 3, 5, 8, 12 and 16", "Creates tasks for calls, Instagram DMs and videos", "Stops at once when someone says no"].map((t) => (
               <li key={t} className="flex items-start gap-2">
                 <Icon name="check" size={15} /> {t}
               </li>
@@ -66,36 +64,24 @@ export default async function AgentsPage({ searchParams }: { searchParams: Promi
               </button>
             </form>
           )}
-          <p className="text-[12.5px] text-faint">It starts with a demo med spa you can test in the chat, then you put in the clinic&apos;s real details.</p>
+          <p className="text-[12.5px] text-faint">Add your business details, test it in the chat, then switch it on.</p>
         </div>
       ) : (
-        <div className="card divide-y divide-line overflow-hidden">
-          {agents.map((a) => {
-            const s = STATUS[(a.status as keyof typeof STATUS) ?? "off"] ?? STATUS.off;
+        <SetterList
+          canEdit={canEdit}
+          rows={agents.map((a) => {
             const b = (a.business ?? {}) as { clinicName?: string };
-            return (
-              <Link key={a.id} href={`/agents/${shortId(a.id)}`} className="flex flex-wrap items-center gap-4 px-5 py-4 hover:bg-surface">
-                <Tile icon="spark" tone={a.status === "live" ? "green" : "grey"} size={40} />
-                <div className="min-w-0 flex-[1_1_240px]">
-                  <div className="truncate text-[15px] font-semibold">{a.name}</div>
-                  <div className="truncate text-[12.5px] text-muted">
-                    {b.clinicName || "No business yet"}
-                    {a.engine === "scalency" ? " · Inside Scalency" : a.ghl_location_name ? ` · GHL: ${a.ghl_location_name}` : " · GHL not connected"}
-                  </div>
-                </div>
-                <div className="flex gap-5 text-[12px] text-muted">
-                  <div>
-                    <div className="text-[15px] font-semibold text-navy">{count(a.id)}</div>leads (30 days)
-                  </div>
-                  <div>
-                    <div className="text-[15px] font-semibold text-navy">{count(a.id, "booked")}</div>booked
-                  </div>
-                </div>
-                <Pill tone={s.tone}>{s.label}</Pill>
-              </Link>
-            );
+            return {
+              id: a.id as string,
+              short: shortId(a.id as string),
+              name: a.name as string,
+              status: (["off", "test", "live"].includes(a.status as string) ? a.status : "off") as SetterRow["status"],
+              where: `${b.clinicName || "No business yet"} · ${a.engine === "scalency" ? "Inside Scalency" : a.ghl_location_name ? `GHL: ${a.ghl_location_name}` : "Not connected yet"}`,
+              leads: count(a.id as string),
+              booked: count(a.id as string, "booked"),
+            };
           })}
-        </div>
+        />
       )}
     </Page>
   );

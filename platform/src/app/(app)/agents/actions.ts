@@ -149,6 +149,19 @@ export async function deleteSetter(id: string) {
   redirect("/agents");
 }
 
+/** Deletes one or more AI setters from the list. Their conversations go with them. */
+export async function deleteSetters(ids: string[]): Promise<Result> {
+  const ws = await getWorkspace();
+  if (!can(ws, "ai.manage")) return { error: "You don't have access to delete AI setters." };
+  const clean = [...new Set(ids)].filter((i) => /^[0-9a-f-]{36}$/i.test(i)).slice(0, 100);
+  if (clean.length === 0) return { error: "Choose at least one AI setter." };
+  const supabase = await createClient();
+  const { error, count } = await supabase.from("setter_agents").delete({ count: "exact" }).in("id", clean).eq("account_id", ws.account.id);
+  if (error) return { error: "We couldn't delete them. Please try again." };
+  refresh();
+  return { ok: count === 1 ? "AI setter deleted." : `${count ?? clean.length} AI setters deleted.` };
+}
+
 /** Gives the setter new webhook addresses. The old ones stop working straight away. */
 export async function newWebhookAddresses(id: string): Promise<Result> {
   const ws = await getWorkspace();
