@@ -470,11 +470,11 @@ export function RetentionTab({ r, set, b, setBiz, ro }: { r: SetterRules; set: (
   const items = r.rebookItems;
   return (
     <div className="flex flex-col gap-4">
-      <Block eyebrow="Never miss a lead" title="Missed-call text-back" text="If nobody answers a call, the AI texts them within a minute, any time of day. Needs the 'missed call' workflow from Connect GHL.">
+      <Block eyebrow="Never miss a lead" title="Missed-call text-back" text="If nobody answers a call, the AI texts them within a minute, any time of day. Works with your Scalency phone number.">
         <Toggle on={r.missedCall} disabled={ro} onChange={(v) => set({ missedCall: v })} title="Text back missed calls" text="One short text: sorry we missed you, how can we help? Then it carries on like any conversation." />
       </Block>
 
-      <Block eyebrow="Reputation" title="Review requests" text="After someone shows up for their appointment, the AI asks for a Google review. Needs the 'appointment status' workflow from Connect GHL.">
+      <Block eyebrow="Reputation" title="Review requests" text="After someone shows up for their appointment, the AI asks for a Google review. Sent when you mark the booking as showed.">
         <Toggle on={r.reviewOn} disabled={ro} onChange={(v) => set({ reviewOn: v })} title="Ask for a review after each visit" text="If they reply with a problem instead, the team is told." />
         <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
           <label className={label}>
@@ -496,7 +496,7 @@ export function RetentionTab({ r, set, b, setBiz, ro }: { r: SetterRules; set: (
       </Block>
 
       <Block eyebrow="Retention" title="Rebooking reminders" text="When a client is due again, the AI messages them to book. Each service has its own timing; anything else uses the default.">
-        <Toggle on={r.rebookOn} disabled={ro} onChange={(v) => set({ rebookOn: v })} title="Remind clients when they're due again" text="Starts a short conversation (up to 2 follow-ups). Booking goes into the GHL calendar as usual." />
+        <Toggle on={r.rebookOn} disabled={ro} onChange={(v) => set({ rebookOn: v })} title="Remind clients when they're due again" text="Starts a short conversation (up to 2 follow-ups). Bookings go into your Scalency calendar." />
         <div className="flex flex-col gap-2">
           {items.map((it, i) => (
             <div key={i} className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2.5 ring-1 ring-line">
@@ -531,7 +531,7 @@ export function RetentionTab({ r, set, b, setBiz, ro }: { r: SetterRules; set: (
         <p className={hint}>The service comes from the appointment, or what the AI learnt in the conversation.</p>
       </Block>
 
-      <Block eyebrow="Prove it" title="Revenue and guarantee" text="Used on Results and Revenue. GHL can send each appointment's value (custom data value); if it doesn't, this average is used.">
+      <Block eyebrow="Prove it" title="Revenue and guarantee" text="Used on Results and Revenue. Each booking's value is used when it has one; if not, this average is used.">
         <div className="grid gap-4 sm:grid-cols-4">
           <label className={label}>
             Average sale value
@@ -596,7 +596,7 @@ export function VoiceTab({ r, set, ro, setterId, calls = [] }: { r: SetterRules;
           </button>
         )}
       </div>
-      <Block eyebrow="Voice AI" title="Answering calls" text="The same AI brain as the setter, on the phone: it answers questions from the Knowledge bank, books into the GHL calendar, and passes the call to a person when it should.">
+      <Block eyebrow="Voice AI" title="Answering calls" text="The same AI brain as the setter, on the phone: it answers questions from the Knowledge bank, books into your calendar, and passes the call to a person when it should.">
         <div className="grid gap-2 sm:grid-cols-2">
           {modes.map(([id, t, d]) => (
             <button key={id} type="button" disabled={ro} onClick={() => set({ voiceMode: id })} className={`rounded-xl p-3.5 text-left ring-1 ${r.voiceMode === id ? "bg-chip ring-brand" : "bg-white ring-line hover:ring-sky"}`}>
@@ -629,7 +629,7 @@ export function VoiceTab({ r, set, ro, setterId, calls = [] }: { r: SetterRules;
           In the provider&apos;s assistant, use these variables in the prompt: {"{{clinic_name}}, {{assistant_name}}, {{lead_first_name}}, {{purpose}}, {{appointment}}, {{what_we_know}}, {{services}}, {{transfer_number}}"}. Use a British voice, say it&apos;s the clinic&apos;s AI assistant and that calls are recorded.
         </p>
       </Block>
-      <Block eyebrow="Calls" title="Recent AI calls" text="Every call's summary also goes on the conversation, and on the contact (in Scalency, or as a note in GHL).">
+      <Block eyebrow="Calls" title="Recent AI calls" text="Every call's summary also goes on the conversation, and on the contact in Scalency.">
         {calls.length === 0 ? (
           <p className="rounded-xl bg-surface p-4 text-[13px] text-muted">No calls yet.</p>
         ) : (
@@ -664,7 +664,7 @@ export function VoiceTab({ r, set, ro, setterId, calls = [] }: { r: SetterRules;
 
 const REMINDER_ROWS: [string, string][] = [
   ["3 days before", "A friendly heads-up, with anything they need to know (cancellation notice)."],
-  ["48 hours before", "Asks them to reply YES to confirm. A YES marks it confirmed in Scalency and GHL."],
+  ["48 hours before", "Asks them to reply YES to confirm. A YES marks it confirmed."],
   ["24 hours before", "Only if they haven't confirmed. With Voice AI connected, the AI also calls them."],
   ["2 hours before", "See you soon, with where to come."],
 ];
@@ -672,8 +672,8 @@ const REMINDER_ROWS: [string, string][] = [
 export function ShowUpTab({ r, set, ro }: { r: SetterRules; set: (p: Partial<SetterRules>) => void; ro: boolean }) {
   return (
     <div className="flex flex-col gap-4">
-      <Block eyebrow="Show-up" title="Appointment reminders" text="Every booking the AI makes (or GHL tells us about) gets these, in your opening hours. Replies go straight to the AI, so moving or cancelling is handled too.">
-        <Toggle on={r.remindersOn} disabled={ro} onChange={(v) => set({ remindersOn: v })} title="Send reminders before each appointment" text="Turn off GHL's own reminder workflow for these calendars, so people don't get both." />
+      <Block eyebrow="Show-up" title="Appointment reminders" text="Every booking gets these, in your opening hours. Replies go straight to the AI, so moving or cancelling is handled too.">
+        <Toggle on={r.remindersOn} disabled={ro} onChange={(v) => set({ remindersOn: v })} title="Send reminders before each appointment" text="If you also send reminders from a workflow, turn one of them off so people don't get both." />
         <ol className="grid gap-2 sm:grid-cols-2">
           {REMINDER_ROWS.map(([t, d], i) => (
             <li key={t} className="flex items-start gap-3 rounded-xl bg-white p-3.5 ring-1 ring-line">
@@ -686,19 +686,19 @@ export function ShowUpTab({ r, set, ro }: { r: SetterRules; set: (p: Partial<Set
           ))}
         </ol>
       </Block>
-      <Block eyebrow="No-shows" title="No-show recovery" text="When an appointment is marked No-show in GHL: a kind text 15 minutes after, then 2 more over 14 days. With Voice AI connected, the AI also calls after the first text.">
+      <Block eyebrow="No-shows" title="No-show recovery" text="When a booking is marked No-show: a kind text 15 minutes after, then 2 more over 14 days. With Voice AI connected, the AI also calls after the first text.">
         <Toggle on={r.noShowOn} disabled={ro} onChange={(v) => set({ noShowOn: v })} title="Win back no-shows" text="The team is alerted too (Hours and alerts)." />
       </Block>
-      <Block eyebrow="Waitlist" title="Fill cancellations" text="When none of the times suit, the AI offers to put them on the waitlist (GHL tag waitlist). When someone cancels, the slot is offered to up to 3 of them; first to reply gets it.">
+      <Block eyebrow="Waitlist" title="Fill cancellations" text="When none of the times suit, the AI offers to put them on the waitlist (tag waitlist). When someone cancels, the slot is offered to up to 3 of them; first to reply gets it.">
         <Toggle on={r.waitlistOn} disabled={ro} onChange={(v) => set({ waitlistOn: v })} title="Offer cancelled slots to the waitlist" text="Only slots at least 2 hours away." />
       </Block>
-      <Block eyebrow="Behaviour" title="Messages when leads show interest" text="A GHL workflow tells the AI when a lead does something (clicks a link, opens an email, visits the prices page). The AI sends a timely, helpful message, without ever saying it saw what they did.">
+      <Block eyebrow="Behaviour" title="Messages when leads show interest" text="A workflow tells the AI when a lead does something (clicks a link, opens an email, visits the prices page). The AI sends a timely, helpful message, without ever saying it saw what they did.">
         <Toggle on={r.behaviourOn} disabled={ro} onChange={(v) => set({ behaviourOn: v })} title="Send behaviour-triggered messages" text="Only in opening hours, and never within 4 hours of another message." />
       </Block>
-      <Block eyebrow="Guardrails" title="Marketing consent" text="UK GDPR and PECR: reactivation, rebooking, waitlist and behaviour messages are marketing. With this on they only go to contacts with your consent tag in GHL. Replies to people who enquired are always allowed.">
+      <Block eyebrow="Guardrails" title="Marketing consent" text="UK GDPR and PECR: reactivation, rebooking, waitlist and behaviour messages are marketing. With this on they only go to contacts with your consent tag. Replies to people who enquired are always allowed.">
         <Toggle on={r.consentRequired} disabled={ro} onChange={(v) => set({ consentRequired: v })} title="Only send marketing messages to people who opted in" />
         <label className={`${label} max-w-[320px]`}>
-          Consent tag in GHL
+          Consent tag
           <input value={r.consentTag} disabled={ro} onChange={(e) => set({ consentTag: e.target.value.toLowerCase().slice(0, 60) })} className={field} />
           <span className={hint}>Add this tag from your forms when someone ticks the marketing box.</span>
         </label>

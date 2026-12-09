@@ -122,7 +122,7 @@ export function Studio({ items, setterId, canApprove }: { items: Creative[]; set
               Brief
               <textarea value={brief} onChange={(e) => setBrief(e.target.value)} rows={4} placeholder="Fill quiet Tuesday and Wednesday afternoons. Natural results, nurse prescriber, free 30-minute consultation." className="field w-full py-2.5 text-[13.5px] leading-relaxed" />
             </label>
-            <button type="button" disabled={busy || !brief.trim()} onClick={generate} className="btn-primary inline-flex min-h-11 w-fit items-center gap-2 rounded-xl px-5 text-[14px] font-semibold disabled:opacity-50">
+            <button type="button" disabled={busy || !brief.trim()} onClick={generate} className="btn-primary inline-flex min-h-9 w-fit items-center gap-2 rounded-xl px-5 text-[14px] font-semibold disabled:opacity-50">
               <Icon name="spark" size={15} /> {busy ? "Writing 3 versions…" : "Write 3 versions"}
             </button>
             <p className="text-[11.5px] text-muted">The AI never names prescription-only medicines, never targets under-18s, and avoids guarantees and countdown pressure. Every version is checked again before you save it.</p>

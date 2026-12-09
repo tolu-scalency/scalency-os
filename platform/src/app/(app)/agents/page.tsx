@@ -33,7 +33,7 @@ export default async function AgentsPage({ searchParams }: { searchParams: Promi
         actions={
           canEdit && agents?.length ? (
             <form action={createSetter}>
-              <button type="submit" className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-[14px] font-semibold">
+              <button type="submit" className="btn-primary inline-flex min-h-9 items-center gap-2 rounded-xl px-4 text-[14px] font-semibold">
                 <Icon name="plus" size={15} /> New AI setter
               </button>
             </form>
@@ -59,7 +59,7 @@ export default async function AgentsPage({ searchParams }: { searchParams: Promi
           </ul>
           {canEdit && (
             <form action={createSetter}>
-              <button type="submit" className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold">
+              <button type="submit" className="btn-primary inline-flex min-h-9 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold">
                 <Icon name="plus" size={15} /> Set up an AI setter
               </button>
             </form>
@@ -76,7 +76,7 @@ export default async function AgentsPage({ searchParams }: { searchParams: Promi
               short: shortId(a.id as string),
               name: a.name as string,
               status: (["off", "test", "live"].includes(a.status as string) ? a.status : "off") as SetterRow["status"],
-              where: `${b.clinicName || "No business yet"} · ${a.engine === "scalency" ? "Inside Scalency" : a.ghl_location_name ? `GHL: ${a.ghl_location_name}` : "Not connected yet"}`,
+              where: `${b.clinicName || "No business yet"} · ${a.engine === "ghl" && a.ghl_location_name ? `GHL: ${a.ghl_location_name}` : "Inside Scalency"}`,
               leads: count(a.id as string),
               booked: count(a.id as string, "booked"),
             };

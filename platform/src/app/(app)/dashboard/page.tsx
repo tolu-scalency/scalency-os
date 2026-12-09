@@ -52,7 +52,7 @@ async function Home() {
           <Tile icon={icon} tone={tone} size={32} />
         </div>
         <div>
-          <div className="truncate text-[28px] font-semibold leading-none tracking-[-0.03em]">{value}</div>
+          <div className="truncate text-[22px] font-semibold leading-none tracking-[-0.03em]">{value}</div>
           <div className="mt-2 text-[12.5px] text-faint">{note}</div>
         </div>
       </Link>
@@ -244,7 +244,7 @@ async function Home() {
         <>
           <div>
             <div className="text-[13px] text-muted">{today}</div>
-            <h1 className="mt-1 text-[26px] font-semibold tracking-[-0.03em]">
+            <h1 className="mt-1 text-[22px] font-semibold tracking-[-0.03em]">
               {greeting()}, {ws.firstName}
             </h1>
           </div>

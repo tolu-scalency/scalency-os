@@ -1,5 +1,7 @@
 "use server";
 
+import { isPlatformAdmin } from "@/lib/deliver";
+
 import { cleanBranding } from "@/lib/branding";
 import { cleanOptions, isFieldType, OPTION_TYPES } from "@/lib/field-types";
 import { refresh } from "next/cache";
@@ -32,6 +34,8 @@ function canManage(ws: Ws, perm: Permission = "settings.manage") {
 /** Renames the workspace and switches test mode on or off. Owners and admins only. */
 export async function updateWorkspace(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
   const name = text(fd, "name", 80);
+  // Test mode is only on the form for Scalency's own team; for everyone else it's left as it is.
+  const testFields = fd.get("test_fields") === "1";
   const testMode = fd.get("test_mode") === "on";
   const testEmail = text(fd, "test_email", 200).toLowerCase() || null;
   const testPhone = normalisePhone(text(fd, "test_phone", 30));
@@ -53,7 +57,7 @@ export async function updateWorkspace(_prev: ActionResult, fd: FormData): Promis
   const supabase = await createClient();
   const { error } = await supabase
     .from("accounts")
-    .update({ name, test_mode: testMode, test_email: testEmail, test_phone: testPhone, timezone, sms_window_start: from, sms_window_end: until })
+    .update({ name, timezone, sms_window_start: from, sms_window_end: until, ...(testFields && isPlatformAdmin(ws.userEmail) ? { test_mode: testMode, test_email: testEmail, test_phone: testPhone } : {}) })
     .eq("id", ws.account.id);
   if (error) return { error: "We couldn't save the workspace." };
   refresh();

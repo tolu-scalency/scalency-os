@@ -1,3 +1,4 @@
+import { isPlatformAdmin } from "@/lib/deliver";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icon";
@@ -237,7 +238,7 @@ export default async function PhonePage({ searchParams }: { searchParams: Promis
           </section>
         </div>
         <aside className="lg:sticky lg:top-20">
-          <Dialler key={`${sp.to ?? ""}-${dialContact ?? ""}`} to={sp.to ?? ""} contactId={dialContact} name={dialName} testMode={Boolean(acc?.test_mode)} />
+          <Dialler key={`${sp.to ?? ""}-${dialContact ?? ""}`} to={sp.to ?? ""} contactId={dialContact} name={dialName} testMode={Boolean(acc?.test_mode) && isPlatformAdmin(ws.userEmail)} />
           {!can(ws, "calls.make") && <p className="mt-2 text-[12px] text-muted">Ask the workspace owner for calling access.</p>}
         </aside>
       </div>

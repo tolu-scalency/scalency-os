@@ -101,36 +101,42 @@ async function General() {
       </Section>
       )}
 
-      <Section title="Workspace" text={manager ? "Your business name and safety settings." : "Only the owner or an admin can change these."}>
+      <Section title="Workspace" text={manager ? "Your business name, time zone and texting hours." : "Only the owner or an admin can change these."}>
         <ActionForm action={updateWorkspace} className="flex flex-col gap-4">
           <fieldset disabled={!manager} className="flex flex-col gap-4">
             <label className="flex flex-col gap-1.5">
               <span className="text-[13px] font-medium">Workspace name</span>
               <input name="name" required defaultValue={ws.account.name} className="field" />
             </label>
-            <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-line p-4">
-              <span>
-                <span className="block text-[14px] font-semibold">Test mode</span>
-                <span className="block text-[13px] text-muted">
-                  While on, every email and text (from workflows and the Inbox) goes to the test email and mobile below, never to your contacts. Turn it off when you&apos;re ready to go live.
-                </span>
-              </span>
-              <span className="relative mt-0.5 inline-flex flex-none">
-                <input type="checkbox" name="test_mode" defaultChecked={ws.account.testMode} className="peer sr-only" />
-                <span className="h-6 w-11 rounded-full bg-line-strong transition-colors peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-sky" />
-                <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
-              </span>
-            </label>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="flex flex-col gap-1.5">
-                <span className="text-[13px] font-medium">Test email</span>
-                <input name="test_email" type="email" defaultValue={acc?.test_email ?? ""} placeholder="you@company.co.uk" className="field" />
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className="text-[13px] font-medium">Test mobile</span>
-                <input name="test_phone" type="tel" defaultValue={acc?.test_phone ?? ""} placeholder="07700 900123" className="field" />
-              </label>
-            </div>
+            {isPlatformAdmin(ws.userEmail) && (
+              <>
+                <input type="hidden" name="test_fields" value="1" />
+                <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-line p-4">
+                  <span>
+                    <span className="block text-[14px] font-semibold">Test mode</span>
+                    <span className="block text-[13px] text-muted">
+                      While on, every email and text (from workflows and the Inbox) goes to the test email and mobile below, never to your contacts. Turn it off when you&apos;re ready to go live.
+                    </span>
+                  </span>
+                  <span className="relative mt-0.5 inline-flex flex-none">
+                    <input type="checkbox" name="test_mode" defaultChecked={ws.account.testMode} className="peer sr-only" />
+                    <span className="h-6 w-11 rounded-full bg-line-strong transition-colors peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-sky" />
+                    <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+                  </span>
+                </label>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-[13px] font-medium">Test email</span>
+                    <input name="test_email" type="email" defaultValue={acc?.test_email ?? ""} placeholder="you@company.co.uk" className="field" />
+                  </label>
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-[13px] font-medium">Test mobile</span>
+                    <input name="test_phone" type="tel" defaultValue={acc?.test_phone ?? ""} placeholder="07700 900123" className="field" />
+                  </label>
+                </div>
+                <p className="-mt-2 text-[12px] text-muted">Only Scalency&apos;s team sees test mode. Businesses never do.</p>
+              </>
+            )}
             <div className="grid gap-3 sm:grid-cols-3">
               <label className="flex flex-col gap-1.5">
                 <span className="text-[13px] font-medium">Time zone</span>
@@ -149,7 +155,7 @@ async function General() {
                 <TimeSelect name="sms_window_end" defaultValue={(acc?.sms_window_end ?? "20:00").slice(0, 5)} />
               </label>
               <p className="text-[12.5px] text-muted sm:col-span-3">
-                Automated texts outside these hours wait until the morning. In test mode they send any time so you can test.
+                Automated texts outside these hours wait until the morning. 
               </p>
             </div>
           </fieldset>

@@ -49,13 +49,13 @@ export type ShellUser = {
   canCreateWorkspace: boolean;
   /** What this person may use here; the menu only shows those parts. */
   permissions: string[];
-  /** The workspace's own logo, shown in the sidebar instead of its name. */
+  /** The workspace's own logo, shown in the menu instead of its first letter. */
   logo?: string | null;
-  /** Menu sections the workspace has hidden. */
+  /** Menu areas the workspace has hidden. */
   hiddenNav?: string[];
-  /** The menu's look: blue gradient (default), light or dark. */
+  /** Kept for older saved settings; the menu is always light now. */
   menuTone?: "colour" | "light" | "dark";
-  /** Set while the workspace is in test mode: where lead messages go instead. */
+  /** Set only for Scalency's own team while a workspace is in test mode: where lead messages go instead. */
   testMode?: { email: string | null; phone: string | null } | null;
 };
 
@@ -66,7 +66,7 @@ function activeHref(pathname: string) {
 
 const STORAGE_KEY = "scalency.sidebar";
 
-/** Builders (a form, a workflow, later pages and funnels) open full screen, like GHL. */
+/** Builders (a form, a workflow, pages and funnels) open full screen. */
 const BUILDER = /^\/(forms|workflows|sites|funnels|websites)\/[^/]+(?!.*\/overview$)/;
 
 export function AppShell({ user, children }: { user: ShellUser; children: React.ReactNode }) {
@@ -87,7 +87,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Remember the sidebar choice in this browser.
+  // Remember whether the menu panel is open, in this browser.
   useEffect(() => {
     try {
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -128,18 +128,20 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
     );
 
   return (
-    <div className="flex min-h-screen bg-canvas" style={{ ["--chrome-h" as string]: "64px" }}>
+    <div className="flex min-h-screen bg-canvas" style={{ ["--chrome-h" as string]: "56px" }}>
       <Toaster />
       <ConfirmHost />
-      <aside className={`sticky top-0 z-40 hidden h-screen flex-none py-3 pl-3 transition-[width] duration-200 ease-out lg:block ${collapsed ? "w-[88px]" : "w-[280px]"}`}>
-        <Sidebar pathname={pathname} user={user} collapsed={collapsed} onToggle={toggle} onCommand={() => setCommandOpen(true)} />
+      {/* Computer: the icon rail and, beside it, the menu (which folds away) */}
+      <aside className="sticky top-0 z-40 hidden h-screen flex-none lg:flex">
+        <Rail user={user} pathname={pathname} panelOpen={!collapsed} onTogglePanel={toggle} onCommand={() => setCommandOpen(true)} />
+        {!collapsed && <Panel pathname={pathname} user={user} onCommand={() => setCommandOpen(true)} />}
       </aside>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <button type="button" aria-label="Close menu" onClick={() => setMobileOpen(false)} className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" />
-          <div className="rise absolute inset-y-0 left-0 w-[290px] shadow-2xl">
-            <Sidebar pathname={pathname} user={user} collapsed={false} onToggle={() => setMobileOpen(false)} onCommand={() => { setMobileOpen(false); setCommandOpen(true); }} mobile />
+          <button type="button" aria-label="Close menu" onClick={() => setMobileOpen(false)} className="absolute inset-0 bg-ink/30" />
+          <div className="rise absolute inset-y-0 left-0 flex w-[284px] shadow-2xl">
+            <Panel pathname={pathname} user={user} onCommand={() => { setMobileOpen(false); setCommandOpen(true); }} onClose={() => setMobileOpen(false)} />
           </div>
         </div>
       )}
@@ -171,21 +173,14 @@ function MobileTabBar({ pathname, onMore }: { pathname: string; onMore: () => vo
   const current = activeHref(pathname);
   const onTab = TABS.some((t) => t.href === current);
   return (
-    <nav
-      aria-label="Quick"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
-    >
+    <nav aria-label="Quick" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
       <ul className="grid h-16 grid-cols-5">
         {TABS.map((t) => {
           const on = current === t.href;
           return (
             <li key={t.href}>
-              <Link
-                href={t.href}
-                aria-current={on ? "page" : undefined}
-                className={`flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium ${on ? "text-navy" : "text-muted"}`}
-              >
-                <span className={`inline-flex h-7 w-12 items-center justify-center rounded-full transition-colors ${on ? "bg-[#eceef1]" : ""}`}>
+              <Link href={t.href} aria-current={on ? "page" : undefined} className={`flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium ${on ? "text-navy" : "text-muted"}`}>
+                <span className={`inline-flex h-7 w-12 items-center justify-center rounded-full transition-colors ${on ? "bg-[#eef0f3]" : ""}`}>
                   <Icon name={t.icon} size={19} />
                 </span>
                 {t.label}
@@ -194,12 +189,8 @@ function MobileTabBar({ pathname, onMore }: { pathname: string; onMore: () => vo
           );
         })}
         <li>
-          <button
-            type="button"
-            onClick={onMore}
-            className={`flex h-full w-full flex-col items-center justify-center gap-1 text-[11px] font-medium ${!onTab && current ? "text-navy" : "text-muted"}`}
-          >
-            <span className={`inline-flex h-7 w-12 items-center justify-center rounded-full ${!onTab && current ? "bg-[#eceef1]" : ""}`}>
+          <button type="button" onClick={onMore} className={`flex h-full w-full flex-col items-center justify-center gap-1 text-[11px] font-medium ${!onTab && current ? "text-navy" : "text-muted"}`}>
+            <span className={`inline-flex h-7 w-12 items-center justify-center rounded-full ${!onTab && current ? "bg-[#eef0f3]" : ""}`}>
               <Icon name="menu" size={19} />
             </span>
             More
@@ -210,138 +201,246 @@ function MobileTabBar({ pathname, onMore }: { pathname: string; onMore: () => vo
   );
 }
 
-function Sidebar({ pathname, user, collapsed, onToggle, onCommand, mobile = false }: { pathname: string; user: ShellUser; collapsed: boolean; onToggle: () => void; onCommand: () => void; mobile?: boolean }) {
-  const tone = user.menuTone ?? "colour";
-  const dark = tone !== "light";
-  const menu = navFor(user.permissions);
-  const inSettings = pathname === "/settings" || pathname.startsWith("/settings/");
-  const muted = dark ? "text-white/55" : "text-faint";
+// ---------------------------------------------------------------- Icon rail
+
+/** Things people start most often, one click from any page. */
+const CREATE: { label: string; hint: string; icon: IconName; href: string; perm?: string }[] = [
+  { label: "Contact", hint: "Add a person or company", icon: "users", href: "/contacts?new=1" },
+  { label: "Booking", hint: "Put a meeting in the calendar", icon: "calendar", href: "/calendar" },
+  { label: "Task", hint: "Something to do, with a due date", icon: "tasks", href: "/tasks" },
+  { label: "Workflow", hint: "An automation", icon: "zap", href: "/workflows", perm: "workflows.manage" },
+  { label: "Page or funnel", hint: "A landing page or website", icon: "globe", href: "/funnels", perm: "sites.manage" },
+  { label: "Form", hint: "Capture leads", icon: "form", href: "/forms", perm: "sites.manage" },
+  { label: "Import contacts", hint: "From a spreadsheet or another CRM", icon: "upload", href: "/soon/import" },
+];
+
+/** AI that does the work for you: each opens the place where the AI builds it. */
+const AI_ACTIONS: { label: string; hint: string; icon: IconName; href: string; perm?: string }[] = [
+  { label: "Set up my business", hint: "Pipeline, fields, calendar and starter workflows", icon: "spark", href: "/ai-builder", perm: "settings.manage" },
+  { label: "Build a workflow", hint: "Describe it, the AI builds it", icon: "zap", href: "/ai-builder", perm: "workflows.manage" },
+  { label: "Build a page or form", hint: "Describe it, the AI builds it", icon: "layout", href: "/forms", perm: "sites.manage" },
+  { label: "Train the AI setter", hint: "Your business, offer and booking rules", icon: "book", href: "/agents", perm: "ai.manage" },
+  { label: "Test the AI", hint: "Chat with it as a lead", icon: "inbox", href: "/qa", perm: "ai.manage" },
+];
+
+function Rail({ user, pathname, panelOpen, onTogglePanel, onCommand }: { user: ShellUser; pathname: string; panelOpen: boolean; onTogglePanel: () => void; onCommand: () => void }) {
+  const [open, setOpen] = useState<"create" | "ai" | "alerts" | null>(null);
+  const has = (p?: string) => !p || user.permissions.includes(p);
+  const alerts = useAlerts(user.permissions.includes("inbox.send") || user.permissions.includes("ai.manage"), user.workspaceId);
+  const urgent = alerts.some((a) => a.priority === "urgent");
+  const current = activeHref(pathname);
+  const quick: { href: string; label: string; icon: IconName; perm?: string }[] = [
+    { href: "/inbox", label: "Inbox", icon: "inbox" },
+    { href: "/calendar", label: "Calendar", icon: "calendar" },
+    { href: "/contacts", label: "Contacts", icon: "users" },
+    { href: "/pipeline", label: "Pipeline", icon: "pipeline" },
+    { href: "/tasks", label: "Tasks", icon: "tasks" },
+  ];
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOpen(null);
+  }, [pathname]);
+
   return (
-    <nav
-      aria-label="Main"
-      onPointerMove={tone === "colour" ? followPointer : undefined}
-      onPointerLeave={tone === "colour" ? (e) => e.currentTarget.style.setProperty("--glow-o", "0") : undefined}
-      className={`relative isolate flex h-full flex-col overflow-hidden rounded-[20px] border ${tone === "colour" ? "sidebar-blue border-white/10 text-white" : dark ? "border-white/[0.06] bg-[#11151d] text-white" : "border-line bg-[#fbfbfc] text-navy"} shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_-12px_rgba(16,24,40,0.10)] ${mobile ? "rounded-none border-0 sm:rounded-r-[20px]" : ""}`}
-    >
-      {tone === "colour" && <MenuGlow />}
-      {/* Logo and fold button */}
-      <div className={`flex flex-none items-center px-4 pb-3 pt-4 ${collapsed ? "flex-col gap-3 px-0" : "justify-between"}`}>
-        <Link href="/dashboard" className={`flex min-w-0 items-center ${collapsed ? "" : "flex-1 pr-2"}`} aria-label={`${user.workspace} home`} title={user.workspace}>
-          {user.logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={user.logo} alt={user.workspace} className={`object-contain object-left ${collapsed ? "h-8 w-8" : "h-8 max-w-[170px]"}`} />
-          ) : (
-            <span className="flex min-w-0 items-center gap-2.5">
-              <span className={`inline-flex h-8 w-8 flex-none items-center justify-center rounded-[10px] text-[14px] font-bold ${dark ? "bg-white text-[#11151d]" : "bg-navy text-white"}`}>{user.workspace.charAt(0).toUpperCase()}</span>
-              {!collapsed && <span className="truncate text-[15.5px] font-semibold tracking-[-0.02em]">{user.workspace}</span>}
-            </span>
-          )}
-        </Link>
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-label={mobile ? "Close menu" : collapsed ? "Open the menu" : "Fold the menu"}
-          title={mobile ? "Close menu" : collapsed ? "Open the menu" : "Fold the menu"}
-          className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${dark ? "text-white/60 hover:bg-white/10 hover:text-white" : "text-[#667085] hover:bg-[#f0f1f4] hover:text-navy"}`}
-        >
-          <Icon name={mobile ? "x" : "panel"} size={17} />
-        </button>
-      </div>
-
-      <div className={`flex flex-none flex-col gap-2 pb-3 ${collapsed ? "items-center px-2" : "px-3"}`}>
-        <WorkspaceSwitcher user={user} collapsed={collapsed} dark={dark} />
-
-        {/* Jump anywhere (the command bar) */}
-        {collapsed ? (
-          <button type="button" onClick={onCommand} aria-label="Search and jump" title="Search and jump (Ctrl K)" className={`inline-flex h-10 w-10 items-center justify-center rounded-[11px] border ${dark ? "border-white/10 text-white/70 hover:bg-white/10" : "border-line bg-white text-[#667085] hover:text-navy"}`}>
-            <Icon name="search" size={17} />
-          </button>
+    <nav aria-label="Shortcuts" className="relative flex h-full w-[60px] flex-none flex-col items-center gap-1 border-r border-line bg-[#fafafb] py-3">
+      <Link href="/dashboard" aria-label={`${user.workspace} home`} className="mb-2 inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-[9px] bg-brand text-[14px] font-semibold text-white">
+        {user.logo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={user.logo} alt="" className="h-full w-full bg-white object-contain p-1" />
         ) : (
-          <button
-            type="button"
-            onClick={onCommand}
-            className={`flex h-10 w-full items-center gap-2.5 rounded-[11px] border px-3 text-left text-[13.5px] transition-colors ${dark ? "border-white/15 bg-white/[0.08] text-white/70 hover:bg-white/[0.12]" : "border-line bg-white text-faint hover:border-line-strong"}`}
-          >
-            <Icon name="search" size={16} />
-            <span className="flex-1">Search…</span>
-            <kbd className={`rounded-md px-1.5 py-0.5 font-sans text-[10.5px] font-medium ${dark ? "bg-white/10 text-white/60" : "bg-[#f0f1f4] text-[#667085]"}`}>Ctrl K</kbd>
-          </button>
+          user.workspace.charAt(0).toUpperCase()
         )}
+      </Link>
+      <RailButton label={panelOpen ? "Hide the menu" : "Show the menu"} icon="panel" onClick={onTogglePanel} />
+      <div className="my-1.5 h-px w-6 bg-line" />
 
-        {/* New leads this week, always live */}
-        <Link
-          href="/contacts"
-          title="New leads in the last 7 days"
-          className={`flex items-center gap-3 rounded-[12px] border transition-colors ${dark ? "border-white/15 bg-white/[0.08] hover:bg-white/[0.12]" : "border-line bg-white hover:border-line-strong"} ${collapsed ? "h-10 w-10 justify-center" : "p-2"}`}
-        >
-          <span className={`inline-flex min-w-8 items-center justify-center rounded-[9px] px-1.5 text-[15px] font-semibold tabular-nums ${collapsed ? "h-8" : "h-9"} ${dark ? "bg-white/15 text-white" : "bg-chip text-brand-dark"}`}>{user.leadsThisWeek}</span>
-          {!collapsed && (
-            <>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[13px] font-semibold leading-tight">New leads</span>
-                <span className={`block text-[11.5px] ${muted}`}>This week</span>
-              </span>
-              <span aria-hidden className="mr-1 flex h-6 items-end gap-[3px]">
-                {[5, 9, 6, 12, 8, 15, 11].map((h, i) => (
-                  <span key={i} className="w-[3px] rounded-full" style={{ height: h + 4, background: i === 6 ? "linear-gradient(180deg,var(--color-brand-2),var(--color-brand))" : dark ? "rgba(255,255,255,0.18)" : "#d9dde3" }} />
-                ))}
-              </span>
-            </>
+      {/* AI first: ask it anything, or have it build something */}
+      <RailButton label="Ask AI (Ctrl K)" icon="spark" onClick={onCommand} accent />
+      <div className="relative">
+        <RailButton label="Build with AI" icon="layout" onClick={() => setOpen(open === "ai" ? null : "ai")} active={open === "ai"} />
+        {open === "ai" && (
+          <RailMenu title="Build with AI" onClose={() => setOpen(null)}>
+            {AI_ACTIONS.filter((a) => has(a.perm)).map((a) => (
+              <RailMenuItem key={a.label} href={a.href} icon={a.icon} label={a.label} hint={a.hint} />
+            ))}
+          </RailMenu>
+        )}
+      </div>
+      <div className="relative">
+        <RailButton label="Create" icon="plus" onClick={() => setOpen(open === "create" ? null : "create")} active={open === "create"} />
+        {open === "create" && (
+          <RailMenu title="Create" onClose={() => setOpen(null)}>
+            {CREATE.filter((a) => has(a.perm)).map((a) => (
+              <RailMenuItem key={a.label} href={a.href} icon={a.icon} label={a.label} hint={a.hint} />
+            ))}
+          </RailMenu>
+        )}
+      </div>
+      <div className="my-1.5 h-px w-6 bg-line" />
+
+      {quick.filter((q) => has(permForPath(q.href))).map((q) => (
+        <RailButton key={q.href} label={q.label} icon={q.icon} href={q.href} active={current === q.href} />
+      ))}
+      {user.permissions.includes("calls.make") && <RailPhone />}
+
+      <div className="mt-auto flex flex-col items-center gap-1">
+        <div className="relative">
+          <RailButton label="Notifications" icon="bell" onClick={() => setOpen(open === "alerts" ? null : "alerts")} active={open === "alerts"} badge={alerts.length ? (urgent ? "urgent" : "count") : undefined} />
+          {open === "alerts" && (
+            <RailMenu title="Needs a person" onClose={() => setOpen(null)} bottom>
+              <AlertList alerts={alerts} onPick={() => setOpen(null)} />
+            </RailMenu>
           )}
+        </div>
+        {user.permissions.includes("settings.manage") && <RailButton label="Settings" icon="settings" href="/settings" active={pathname === "/settings" || pathname.startsWith("/settings/")} />}
+      </div>
+    </nav>
+  );
+}
+
+function RailButton({ label, icon, href, onClick, active = false, accent = false, badge }: { label: string; icon: IconName; href?: string; onClick?: () => void; active?: boolean; accent?: boolean; badge?: "count" | "urgent" }) {
+  const cls = `rail-btn relative inline-flex h-9 w-9 items-center justify-center rounded-[9px] transition-colors ${active ? "bg-white text-navy shadow-[0_0_0_1px_var(--color-line),0_1px_2px_rgba(16,24,40,0.06)]" : accent ? "text-brand hover:bg-[#eef0f3]" : "text-[#667085] hover:bg-[#eef0f3] hover:text-navy"}`;
+  const inner = (
+    <>
+      <Icon name={icon} size={18} strokeWidth={1.7} />
+      {badge && <span className={`absolute right-1.5 top-1.5 h-2 w-2 rounded-full ring-2 ring-[#fafafb] ${badge === "urgent" ? "bg-bad" : "bg-brand"}`} />}
+      <span role="tooltip" className="rail-tip">{label}</span>
+    </>
+  );
+  return href ? (
+    <Link href={href} aria-label={label} aria-current={active ? "page" : undefined} className={cls}>
+      {inner}
+    </Link>
+  ) : (
+    <button type="button" onClick={onClick} aria-label={label} aria-expanded={onClick ? active : undefined} className={cls}>
+      {inner}
+    </button>
+  );
+}
+
+/** The dialler, opened from the rail on any page. A green dot shows while a call is on. */
+function RailPhone() {
+  const { openDialler, busy } = usePhone();
+  return (
+    <button type="button" onClick={() => openDialler()} aria-label="Make a call" className="rail-btn relative inline-flex h-9 w-9 items-center justify-center rounded-[9px] text-[#667085] transition-colors hover:bg-[#eef0f3] hover:text-navy">
+      <Icon name="phone" size={18} strokeWidth={1.7} />
+      {busy && <span className="absolute right-1.5 top-1.5 h-2 w-2 animate-pulse rounded-full bg-[#12a37f] ring-2 ring-[#fafafb]" />}
+      <span role="tooltip" className="rail-tip">Make a call</span>
+    </button>
+  );
+}
+
+function RailMenu({ title, children, onClose, bottom = false }: { title: string; children: React.ReactNode; onClose: () => void; bottom?: boolean }) {
+  return (
+    <>
+      <button type="button" aria-label="Close" className="fixed inset-0 z-40 cursor-default" onClick={onClose} />
+      <div role="menu" className={`flyout absolute left-[calc(100%+10px)] z-50 w-[292px] rounded-xl border border-line bg-white p-1.5 shadow-[var(--shadow-pop)] ${bottom ? "bottom-0" : "top-0"}`}>
+        <div className="px-2.5 pb-1 pt-1.5 text-[12px] font-medium text-faint">{title}</div>
+        {children}
+      </div>
+    </>
+  );
+}
+
+function RailMenuItem({ href, icon, label, hint }: { href: string; icon: IconName; label: string; hint: string }) {
+  return (
+    <Link href={href} role="menuitem" className="flex items-center gap-3 rounded-lg px-2.5 py-2 hover:bg-surface">
+      <span className="inline-flex h-8 w-8 flex-none items-center justify-center rounded-lg border border-line bg-white text-[#475467]">
+        <Icon name={icon} size={15} />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[13.5px] font-medium text-navy">{label}</span>
+        <span className="block truncate text-[12px] text-muted">{hint}</span>
+      </span>
+    </Link>
+  );
+}
+
+function AlertList({ alerts, onPick }: { alerts: Alert[]; onPick: () => void }) {
+  if (!alerts.length)
+    return (
+      <div className="flex flex-col items-center gap-1.5 px-4 py-7 text-center">
+        <Icon name="bell" size={18} className="text-faint" />
+        <div className="text-[13.5px] font-medium">You&apos;re all caught up</div>
+        <p className="text-[12.5px] text-muted">Leads the AI passes to your team show here.</p>
+      </div>
+    );
+  return (
+    <div className="flex flex-col">
+      {alerts.map((a) => (
+        <Link key={a.id} href="/setter-console" onClick={onPick} className="flex items-start gap-2.5 rounded-lg px-2.5 py-2 hover:bg-surface">
+          <span className={`mt-1.5 h-2 w-2 flex-none rounded-full ${a.priority === "urgent" ? "bg-bad" : a.priority === "high" ? "bg-warn" : "bg-brand"}`} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[13px] font-medium text-navy">{a.setter_threads?.contact_name || "A lead"}</span>
+            <span className="block truncate text-[12px] text-muted">{a.reason}</span>
+          </span>
+        </Link>
+      ))}
+      <Link href="/setter-console" onClick={onPick} className="mt-1 rounded-lg px-2.5 py-2 text-[12.5px] font-medium text-brand hover:bg-surface">
+        Open the queue
+      </Link>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Menu panel
+
+function Panel({ pathname, user, onCommand, onClose }: { pathname: string; user: ShellUser; onCommand: () => void; onClose?: () => void }) {
+  const menu = navFor(user.permissions);
+  return (
+    <nav aria-label="Main" className="flex h-full w-[248px] flex-none flex-col border-r border-line bg-white">
+      <div className="flex flex-none flex-col gap-2 px-3 pb-2 pt-3">
+        <div className="flex items-center gap-1">
+          <div className="min-w-0 flex-1">
+            <WorkspaceSwitcher user={user} />
+          </div>
+          {onClose && (
+            <button type="button" onClick={onClose} aria-label="Close menu" className="inline-flex h-8 w-8 flex-none items-center justify-center rounded-lg text-muted hover:bg-surface hover:text-navy">
+              <Icon name="x" size={16} />
+            </button>
+          )}
+        </div>
+        <button type="button" onClick={onCommand} className="flex h-9 w-full items-center gap-2 rounded-lg border border-line bg-white px-2.5 text-left text-[13.5px] text-faint shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors hover:border-line-strong">
+          <Icon name="search" size={15} />
+          <span className="flex-1">Search…</span>
+          <kbd className="rounded border border-line px-1.5 py-px font-sans text-[11px] text-muted">Ctrl K</kbd>
+        </button>
+        <Link href="/contacts" title="New leads in the last 7 days" className="flex h-8 items-center gap-2.5 rounded-lg px-2 text-[13.5px] text-[#344054] hover:bg-surface">
+          <Icon name="activity" size={16} strokeWidth={1.7} className="text-[#667085]" />
+          <span className="flex-1">New leads this week</span>
+          <span className="rounded-md bg-chip px-1.5 text-[12px] font-semibold tabular-nums text-brand-dark">{user.leadsThisWeek}</span>
         </Link>
       </div>
 
-      <NavList pathname={pathname} collapsed={collapsed} mobile={mobile} dark={dark} tone={tone} groups={menu.nav.filter((g) => !user.hiddenNav?.includes(g.key))} />
+      <NavList pathname={pathname} groups={menu.nav.filter((g) => !user.hiddenNav?.includes(g.key))} settings={menu.settings} />
 
-      <div className={`flex flex-none flex-col gap-1 border-t px-3 pb-3 pt-2 ${dark ? "border-white/[0.06]" : "border-line"}`}>
-        {menu.settings && (
-          <Link
-            href="/settings"
-            aria-current={inSettings ? "page" : undefined}
-            title="Settings"
-            className={`nav-item flex h-9 items-center gap-2.5 rounded-[10px] border px-2.5 text-[13.5px] ${collapsed ? "mx-auto w-10 justify-center px-0" : ""} ${
-              tone === "colour" ? (inSettings ? "border-transparent bg-white font-semibold text-navy shadow-[0_6px_16px_-8px_rgba(0,0,0,0.35)]" : "border-transparent text-white/80 hover:bg-white/10 hover:text-white") : dark ? (inSettings ? "border-transparent bg-white/10 font-semibold" : "border-transparent text-white/70 hover:bg-white/[0.06] hover:text-white") : inSettings ? "border-line bg-white font-semibold shadow-[var(--shadow-raise)]" : "border-transparent text-[#3d4655] hover:bg-[#f0f1f4]"
-            }`}
-          >
-            <Icon name="settings" size={17} strokeWidth={1.7} className={inSettings ? (tone === "dark" ? "text-turquoise" : "text-brand") : dark ? "" : "text-[#667085]"} />
-            {!collapsed && "Settings"}
-          </Link>
-        )}
-        <UserMenu user={user} collapsed={collapsed} dark={dark} />
+      <div className="flex-none border-t border-line p-2">
+        <UserMenu user={user} />
       </div>
     </nav>
   );
 }
 
 /** Your name at the foot of the menu, opening profile, members and sign out. */
-function UserMenu({ user, collapsed, dark }: { user: ShellUser; collapsed: boolean; dark: boolean }) {
+function UserMenu({ user }: { user: ShellUser }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-label="Your account"
-        className={`flex w-full items-center gap-2.5 rounded-[12px] text-left transition-colors ${collapsed ? "justify-center p-1" : "p-1.5"} ${dark ? "hover:bg-white/[0.06]" : "hover:bg-[#f0f1f4]"}`}
-      >
-        <span className={`inline-flex h-9 w-9 flex-none items-center justify-center rounded-full text-[12.5px] font-semibold ${dark ? "bg-white/10 text-white" : "border border-line bg-white text-navy"}`}>{user.initials}</span>
-        {!collapsed && (
-          <>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-semibold leading-tight">{user.name}</span>
-              <span className={`block truncate text-[11.5px] ${dark ? "text-white/50" : "text-faint"}`}>{user.email}</span>
-            </span>
-            <Icon name="chevronsUpDown" size={15} className={dark ? "text-white/40" : "text-faint"} />
-          </>
-        )}
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Your account" className="flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors hover:bg-surface">
+        <span className="inline-flex h-8 w-8 flex-none items-center justify-center rounded-full bg-[#eef0f3] text-[12px] font-semibold text-navy">{user.initials}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[13.5px] font-medium leading-tight">{user.name}</span>
+          <span className="block truncate text-[12px] text-faint">{user.email}</span>
+        </span>
+        <Icon name="more" size={16} className="text-faint" />
       </button>
       {open && (
         <>
           <button type="button" aria-label="Close" className="fixed inset-0 z-40 cursor-default" onClick={() => setOpen(false)} />
-          <div className={`rise z-50 w-60 rounded-2xl border border-line bg-white p-1.5 text-navy shadow-[var(--shadow-pop)] ${collapsed ? "fixed bottom-4 left-[92px]" : "absolute bottom-[calc(100%+8px)] left-0"}`}>
-            <div className="px-3 py-2.5">
-              <div className="truncate text-[13.5px] font-semibold">{user.name}</div>
+          <div className="rise absolute bottom-[calc(100%+6px)] left-0 z-50 w-60 rounded-xl border border-line bg-white p-1.5 text-navy shadow-[var(--shadow-pop)]">
+            <div className="px-3 py-2">
+              <div className="truncate text-[13.5px] font-medium">{user.name}</div>
               <div className="truncate text-[12px] text-muted">{user.email}</div>
             </div>
             <div className="my-1 h-px bg-line" />
@@ -350,7 +449,7 @@ function UserMenu({ user, collapsed, dark }: { user: ShellUser; collapsed: boole
             <MenuLink href="/settings/branding" icon="layout" onClick={() => setOpen(false)}>Branding and menu</MenuLink>
             <div className="my-1 h-px bg-line" />
             <form action="/auth/signout" method="post">
-              <button type="submit" className="flex h-10 w-full items-center gap-2.5 rounded-xl px-3 text-[13.5px] text-navy hover:bg-surface">
+              <button type="submit" className="flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-[13.5px] text-navy hover:bg-surface">
                 <Icon name="logout" size={16} className="text-muted" />
                 Sign out
               </button>
@@ -384,14 +483,13 @@ function TestModeBar({ t, canChange }: { t: { email: string | null; phone: strin
 function TopBar({ user, onMenu, onCommand }: { user: ShellUser; onMenu: () => void; onCommand: () => void }) {
   const router = useRouter();
   const [q, setQ] = useState("");
-  const [open, setOpen] = useState<"alerts" | null>(null);
+  const [open, setOpen] = useState(false);
   const alerts = useAlerts(user.permissions.includes("inbox.send") || user.permissions.includes("ai.manage"), user.workspaceId);
-  const urgent = alerts.some((a) => a.priority === "urgent");
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 bg-canvas/85 px-3 backdrop-blur-md sm:gap-3 sm:px-8">
-      <button type="button" onClick={onMenu} aria-label="Open menu" className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-navy hover:bg-surface lg:hidden">
-        <Icon name="menu" size={20} />
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-white/90 px-3 backdrop-blur-md sm:px-6">
+      <button type="button" onClick={onMenu} aria-label="Open menu" className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-navy hover:bg-surface lg:hidden">
+        <Icon name="menu" size={19} />
       </button>
 
       <form
@@ -400,84 +498,33 @@ function TopBar({ user, onMenu, onCommand }: { user: ShellUser; onMenu: () => vo
           e.preventDefault();
           router.push(`/contacts${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ""}`);
         }}
-        className="hidden h-10 min-w-0 max-w-[380px] flex-1 items-center gap-2.5 rounded-[11px] border border-line bg-white px-3 shadow-[0_1px_2px_rgba(16,24,40,0.03)] transition-colors focus-within:border-line-strong sm:flex"
+        className="hidden h-9 min-w-0 max-w-[340px] flex-1 items-center gap-2 rounded-lg border border-line bg-white px-2.5 transition-colors focus-within:border-line-strong sm:flex"
       >
-        <Icon name="search" size={16} className="text-faint" />
+        <Icon name="search" size={15} className="text-faint" />
         <label className="sr-only" htmlFor="global-search">Search contacts</label>
-        <input
-          id="global-search"
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search contacts"
-          className="min-w-0 flex-1 bg-transparent text-[14px] text-navy outline-none placeholder:text-faint"
-        />
+        <input id="global-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search contacts" className="min-w-0 flex-1 bg-transparent text-[13.5px] text-navy outline-none placeholder:text-faint" />
       </form>
 
-      <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
-        <button
-          type="button"
-          onClick={onCommand}
-          aria-label="Search"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-muted hover:bg-surface hover:text-navy sm:hidden"
-        >
+      <div className="ml-auto flex items-center gap-1.5">
+        <button type="button" onClick={onCommand} aria-label="Search" className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface hover:text-navy sm:hidden">
           <Icon name="search" size={18} />
         </button>
-        {user.permissions.includes("calls.make") && (
-          <PhoneButton />
-        )}
-        <button
-          type="button"
-          onClick={onCommand}
-          className="btn-ghost inline-flex h-10 items-center gap-2 rounded-[11px] px-3 text-[13.5px] font-medium"
-        >
-          <Icon name="spark" size={16} className="text-brand" />
+        {user.permissions.includes("calls.make") && <PhoneButton />}
+        <button type="button" onClick={onCommand} className="btn-ghost inline-flex h-9 items-center gap-2 rounded-lg px-3 text-[13px] font-medium">
+          <Icon name="spark" size={15} className="text-brand" />
           <span className="hidden sm:inline">Ask AI</span>
         </button>
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => setOpen(open === "alerts" ? null : "alerts")}
-            aria-expanded={open === "alerts"}
-            aria-label="Notifications"
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-[11px] border border-line bg-white text-[#667085] transition-colors hover:text-navy"
-          >
-            <Icon name="bell" size={17} />
-            {alerts.length > 0 && (
-              <span className={`absolute -right-1 -top-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white ring-2 ring-canvas ${urgent ? "animate-pulse bg-bad" : "bg-navy"}`}>{alerts.length}</span>
-            )}
+        <div className="relative lg:hidden">
+          <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Notifications" className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-white text-[#667085] hover:text-navy">
+            <Icon name="bell" size={16} />
+            {alerts.length > 0 && <span className="absolute -right-1 -top-1 inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-navy px-1 text-[10px] font-semibold text-white ring-2 ring-white">{alerts.length}</span>}
           </button>
-          {open === "alerts" && (
-            <Popover onClose={() => setOpen(null)} width="w-[340px]">
-              {alerts.length === 0 ? (
-                <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
-                  <span className="tile h-11 w-11 rounded-xl"><Icon name="bell" size={18} /></span>
-                  <div className="text-[14px] font-semibold">You&apos;re all caught up</div>
-                  <p className="text-[12.5px] text-muted">Leads the AI passes to your team show here.</p>
-                </div>
-              ) : (
-                <div className="flex flex-col">
-                  <div className="flex items-center justify-between px-3 pb-1.5 pt-2">
-                    <span className="text-[13.5px] font-semibold">Needs a person</span>
-                    <Link href="/setter-console" onClick={() => setOpen(null)} className="text-[12px] font-semibold text-brand hover:underline">
-                      Open the queue
-                    </Link>
-                  </div>
-                  {alerts.map((a) => (
-                    <Link key={a.id} href="/setter-console" onClick={() => setOpen(null)} className="flex items-start gap-2.5 rounded-xl px-3 py-2.5 hover:bg-surface">
-                      <span className={`mt-1.5 h-2 w-2 flex-none rounded-full ${a.priority === "urgent" ? "bg-bad" : a.priority === "high" ? "bg-warn" : "bg-brand"}`} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[13px] font-semibold text-navy">{a.setter_threads?.contact_name || "A lead"}</span>
-                        <span className="block truncate text-[12px] text-muted">{a.reason}</span>
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              )}
+          {open && (
+            <Popover onClose={() => setOpen(false)} width="w-[320px]">
+              <AlertList alerts={alerts} onPick={() => setOpen(false)} />
             </Popover>
           )}
         </div>
-
       </div>
     </header>
   );
@@ -501,38 +548,33 @@ function MenuLink({ href, icon, children, onClick }: { href: string; icon: IconN
   );
 }
 
-function WorkspaceSwitcher({ user, collapsed, dark }: { user: ShellUser; collapsed: boolean; dark: boolean }) {
+function WorkspaceSwitcher({ user }: { user: ShellUser }) {
   const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState(false);
 
   return (
     <div className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        title={user.workspace}
-        className={`flex items-center gap-2.5 rounded-[12px] border text-left transition-colors ${dark ? "border-white/15 bg-white/[0.08] hover:bg-white/[0.12]" : "border-line bg-white hover:border-line-strong"} ${collapsed ? "h-10 w-10 justify-center" : "w-full p-2"}`}
-      >
-        <span className={`relative inline-flex h-8 w-8 flex-none items-center justify-center rounded-[9px] text-[13px] font-semibold ${dark ? "bg-white/10 text-white" : "bg-chip text-brand-dark"} ${collapsed ? "h-7 w-7" : ""}`}>
-          {user.workspace.charAt(0).toUpperCase()}
-          {user.invites.length > 0 && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-brand" />}
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} title={user.workspace} className="flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors hover:bg-surface">
+        <span className="relative inline-flex h-8 w-8 flex-none items-center justify-center overflow-hidden rounded-lg bg-brand text-[13px] font-semibold text-white">
+          {user.logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={user.logo} alt="" className="h-full w-full bg-white object-contain p-0.5" />
+          ) : (
+            user.workspace.charAt(0).toUpperCase()
+          )}
+          {user.invites.length > 0 && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-bad" />}
         </span>
-        {!collapsed && (
-          <>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-semibold leading-tight">{user.workspace}</span>
-              <span className={`block text-[11.5px] capitalize ${dark ? "text-white/50" : "text-faint"}`}>{user.role}</span>
-            </span>
-            <Icon name="chevronsUpDown" size={15} className={dark ? "text-white/40" : "text-faint"} />
-          </>
-        )}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[14px] font-semibold leading-tight">{user.workspace}</span>
+          <span className="block text-[12px] capitalize text-faint">{user.role}</span>
+        </span>
+        <Icon name="chevronsUpDown" size={15} className="text-faint" />
       </button>
 
       {open && (
         <>
           <button type="button" aria-label="Close" className="fixed inset-0 z-40 cursor-default" onClick={() => setOpen(false)} />
-          <div className={`rise z-50 rounded-2xl border border-line bg-white p-1.5 text-navy shadow-[var(--shadow-pop)] ${collapsed ? "fixed left-[96px] top-[64px] w-[268px]" : "absolute inset-x-0 top-[calc(100%+6px)]"}`}>
+          <div className="rise absolute inset-x-0 top-[calc(100%+6px)] z-50 rounded-xl border border-line bg-white p-1.5 text-navy shadow-[var(--shadow-pop)]">
             <div className="px-2.5 pb-1 pt-1.5 text-[11px] font-medium text-faint">Your workspaces</div>
             <ul className="max-h-64 overflow-y-auto">
               {user.workspaces.map((w) => (
@@ -599,13 +641,13 @@ function WorkspaceSwitcher({ user, collapsed, dark }: { user: ShellUser; collaps
 /** Shown instead of a page this person isn't allowed to use. */
 function NoAccess() {
   return (
-    <main className="mx-auto flex min-h-[60vh] w-full max-w-[520px] flex-col items-center justify-center gap-4 px-6 text-center">
-      <span className="inline-flex h-14 w-14 items-center justify-center rounded-xl bg-chip text-brand">
-        <Icon name="lock" size={24} />
+    <main className="mx-auto flex min-h-[60vh] w-full max-w-[520px] flex-col items-center justify-center gap-3 px-6 text-center">
+      <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-white text-muted">
+        <Icon name="lock" size={20} />
       </span>
-      <h1 className="text-[22px] font-semibold tracking-[-0.02em]">You don&apos;t have access to this</h1>
+      <h1 className="text-[18px] font-semibold tracking-[-0.015em]">You don&apos;t have access to this</h1>
       <p className="text-[14.5px] text-muted">Ask the workspace owner to give you access in Settings, Members.</p>
-      <Link href="/dashboard" className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold">
+      <Link href="/dashboard" className="btn-primary inline-flex h-9 items-center gap-2 rounded-lg px-4 text-[13px] font-semibold">
         <Icon name="home" size={15} /> Go to Home
       </Link>
     </main>
@@ -616,31 +658,11 @@ function NoAccess() {
 function PhoneButton() {
   const { openDialler, busy } = usePhone();
   return (
-    <button type="button" onClick={() => openDialler()} aria-label="Open the dialler" title="Make a call" className="btn-ghost relative inline-flex h-10 items-center gap-2 rounded-[11px] px-3 text-[13.5px] font-medium">
-      <Icon name="phone" size={16} className="text-brand" />
+    <button type="button" onClick={() => openDialler()} aria-label="Open the dialler" title="Make a call" className="btn-ghost relative inline-flex h-9 items-center gap-2 rounded-lg px-3 text-[13px] font-medium">
+      <Icon name="phone" size={15} className="text-brand" />
       <span className="hidden md:inline">Call</span>
       {busy && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 animate-pulse rounded-full bg-[#18C29C] ring-2 ring-canvas" />}
     </button>
   );
 }
 
-/** Moves the menu's light to the pointer. Writes CSS variables straight on the menu, so nothing re-renders. */
-function followPointer(e: React.PointerEvent<HTMLElement>) {
-  const el = e.currentTarget;
-  const r = el.getBoundingClientRect();
-  el.style.setProperty("--glow-x", `${e.clientX - r.left}px`);
-  el.style.setProperty("--glow-y", `${e.clientY - r.top}px`);
-  el.style.setProperty("--glow-o", "1");
-}
-
-/** Soft light behind the blue menu: it drifts slowly, and a brighter glow follows your pointer. */
-function MenuGlow() {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      <span className="menu-pointer-glow" />
-      <span className="menu-orb menu-orb-1" />
-      <span className="menu-orb menu-orb-2" />
-      <span className="menu-orb menu-orb-3" />
-    </div>
-  );
-}

@@ -12,6 +12,7 @@ import {
   listPipelines,
 } from "@/lib/data";
 import { createWorkflow } from "./actions";
+import { isPlatformAdmin } from "@/lib/deliver";
 import { triggerLabel } from "./labels";
 import { WorkflowRowMenu } from "./row-menu";
 
@@ -116,7 +117,7 @@ export default async function WorkflowsPage() {
         subtitle="Follow-ups that run themselves. Every step is logged."
       />
 
-      {ws.account.testMode && (
+      {ws.account.testMode && isPlatformAdmin(ws.userEmail) && (
         <p className="flex items-center gap-2 rounded-xl border border-sky/30 bg-chip px-4 py-3 text-[13.5px] text-navy">
           <Icon name="shield" size={16} className="text-brand" />
           Test mode is on, so emails and texts go to your own test inbox, not to

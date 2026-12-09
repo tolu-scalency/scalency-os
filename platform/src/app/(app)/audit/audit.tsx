@@ -148,7 +148,7 @@ Based on ${i.enquiries} enquiries and ${i.missedCalls} missed calls a week, an a
         <button
           type="button"
           onClick={() => navigator.clipboard.writeText(summary).then(() => notify("Copied. Paste it into your follow-up email.", "ok"), () => notify("Couldn't copy.", "bad"))}
-          className="btn-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-[14px] font-semibold"
+          className="btn-primary inline-flex min-h-9 items-center justify-center gap-2 rounded-xl px-4 text-[14px] font-semibold"
         >
           <Icon name="copy" size={15} /> Copy the audit for an email
         </button>

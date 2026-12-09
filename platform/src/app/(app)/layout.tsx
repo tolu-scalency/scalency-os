@@ -6,6 +6,7 @@ import { callsLive } from "@/lib/phone/telnyx";
 import { createClient } from "@/lib/supabase/server";
 import { brandStyle } from "@/lib/branding";
 import { fontVariables } from "@/lib/fonts";
+import { isPlatformAdmin } from "@/lib/deliver";
 
 // Signed-in screens are private, so keep them out of search engines. The browser tab
 // carries the workspace's own business name; Scalency is only the platform's name.
@@ -19,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // with its data before it's shown, so screens arrive complete rather than as empty outlines.
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ws = await getWorkspace();
-  const [leads, invites, test, lines] = await Promise.all([leadsThisWeek(ws.account.id), myPendingInvites(), testInbox(ws.account.id, ws.account.testMode), phoneLines(ws.account.id)]);
+  const [leads, invites, test, lines] = await Promise.all([leadsThisWeek(ws.account.id), myPendingInvites(), testInbox(ws.account.id, ws.account.testMode && isPlatformAdmin(ws.userEmail)), phoneLines(ws.account.id)]);
   const name = ws.fullName ?? ws.firstName;
   const look = brandStyle(ws.account.branding);
   return (
@@ -51,7 +52,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   );
 }
 
-/** Where lead messages go while the workspace is in test mode. */
+/** Where lead messages go while the workspace is in test mode. Only Scalency's own team sees this. */
 async function testInbox(accountId: string, on: boolean) {
   if (!on) return null;
   const supabase = await createClient();

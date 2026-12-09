@@ -73,7 +73,7 @@ export function AiAudit({ accountId, saved }: { accountId: string; saved: SavedA
               </label>
             ))}
           </div>
-          <button type="button" disabled={busy || !a.business} onClick={run} className="btn-primary inline-flex min-h-11 w-fit items-center gap-2 rounded-xl px-5 text-[14px] font-semibold disabled:opacity-50">
+          <button type="button" disabled={busy || !a.business} onClick={run} className="btn-primary inline-flex min-h-9 w-fit items-center gap-2 rounded-xl px-5 text-[14px] font-semibold disabled:opacity-50">
             <Icon name="spark" size={15} /> {busy ? "Reading their website and writing the audit…" : "Write the audit"}
           </button>
         </section>

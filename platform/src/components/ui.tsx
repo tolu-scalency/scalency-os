@@ -81,8 +81,8 @@ type ButtonProps = {
 
 /** A button, or a link styled as one when `href` is given. */
 export function Button({ children, href, variant = "secondary", icon, iconRight, size = "md", className = "", label }: ButtonProps) {
-  const base = `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[11px] font-semibold ${
-    size === "sm" ? "min-h-9 px-3 text-[13px]" : "min-h-10 px-4 text-[13.5px]"
+  const base = `inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-medium ${
+    size === "sm" ? "min-h-8 px-2.5 text-[12.5px]" : "min-h-9 px-3.5 text-[13px]"
   }`;
   const look =
     variant === "primary"
@@ -114,8 +114,8 @@ export function PageHeader({ title, subtitle, actions }: { eyebrow?: string; tit
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.025em]">{title}</h1>
-        {subtitle && <div className="mt-1 max-w-[640px] text-[14px] leading-relaxed text-muted">{subtitle}</div>}
+        <h1 className="text-[20px] font-semibold leading-tight tracking-[-0.02em]">{title}</h1>
+        {subtitle && <div className="mt-0.5 max-w-[640px] text-[13.5px] leading-relaxed text-muted">{subtitle}</div>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -124,13 +124,13 @@ export function PageHeader({ title, subtitle, actions }: { eyebrow?: string; tit
 
 /** The padded column every page sits in. */
 export function Page({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
-  return <main className={`fade-in mx-auto flex w-full flex-col gap-6 px-4 pb-14 pt-3 sm:px-8 sm:pt-4 ${wide ? "" : "max-w-[1440px]"}`}>{children}</main>;
+  return <main className={`fade-in mx-auto flex w-full flex-col gap-5 px-4 pb-12 pt-5 sm:px-7 sm:pt-6 ${wide ? "" : "max-w-[1360px]"}`}>{children}</main>;
 }
 
 /** Segmented control. Visual only for now. */
 export function Segmented({ options, active, mono = false }: { options: string[]; active: string; mono?: boolean }) {
   return (
-    <div className="inline-flex flex-wrap rounded-[11px] border border-line bg-surface p-[3px]" role="tablist">
+    <div className="inline-flex flex-wrap rounded-lg border border-line bg-surface p-[3px]" role="tablist">
       {options.map((o) => (
         <span
           key={o}

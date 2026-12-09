@@ -369,6 +369,10 @@ Telnyx is the phone line behind the scenes; customers only see Scalency.
 - `calls.record_requested` (SQL-29): the dialler's "Record this call" choice (null means use the number's setting). `calls.recording_on`: recording right now; changed with Record / Stop in the call window.
 - Test mode: real calls ring the workspace's test phone instead of the lead.
 
+## Scalency first (20261218090000_scalency_first.sql, SQL-30)
+- `setter_agents.engine` now defaults to `scalency`. Setters that were never connected to a GHL sub-account were moved to `scalency`. Setters already connected to GHL keep working there.
+- `accounts.test_mode` defaults to false, and the trigger `accounts_start_live` makes every new workspace start live. Existing workspaces keep their setting. Only Scalency's own team (PLATFORM_ADMIN_EMAILS) sees the test mode switch and banner.
+
 ## Not in this version yet
 
 Team notifications settings (Slack), payments and the inbox screens. They'll be added as new migrations when we build those parts.

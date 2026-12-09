@@ -170,7 +170,7 @@ export function Results({ days, all, clinics, many, name, now, threads, handoffs
       </div>
 
       {/* The command centre */}
-      <section className="relative overflow-hidden rounded-[18px] bg-navy text-white ring-1 ring-white/10">
+      <section className="relative overflow-hidden rounded-xl bg-navy text-white ring-1 ring-white/10">
         <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(rgba(255,255,255,.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.6)_1px,transparent_1px)] [background-size:28px_28px]" />
         <div className="relative grid gap-px bg-white/5 lg:grid-cols-[280px_1fr_320px]">
           <div className="flex flex-col gap-4 bg-white/[0.04] p-5">

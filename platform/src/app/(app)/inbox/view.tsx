@@ -167,7 +167,7 @@ export function InboxView({
                           <span className="font-semibold">{selected.name}</span>
                           <span className="text-faint">{clock(r.m.createdAt)}</span>
                         </div>
-                        <div className="mt-1 rounded-[14px] rounded-tl-[4px] bg-[#f2f4f7] px-3.5 py-2.5">
+                        <div className="mt-1 rounded-xl rounded-tl-[4px] bg-[#f2f4f7] px-3.5 py-2.5">
                           {r.m.subject && <div className="mb-1 text-[13px] font-semibold">{r.m.subject}</div>}
                           <p className="whitespace-pre-wrap text-[13.5px] leading-relaxed">{r.m.body}</p>
                         </div>
@@ -175,7 +175,7 @@ export function InboxView({
                     </li>
                   ) : (
                     <li key={r.m.id} className="ml-auto flex max-w-[620px] flex-col items-end">
-                      <div className="rounded-[14px] rounded-tr-[4px] bg-[#eef3fb] px-3.5 py-2.5">
+                      <div className="rounded-xl rounded-tr-[4px] bg-[#eef3fb] px-3.5 py-2.5">
                         {r.m.subject && <div className="mb-1 text-[13px] font-semibold">{r.m.subject}</div>}
                         <p className="whitespace-pre-wrap text-[13.5px] leading-relaxed">{r.m.body}</p>
                       </div>

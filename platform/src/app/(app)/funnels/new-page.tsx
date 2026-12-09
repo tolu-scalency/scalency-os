@@ -25,7 +25,7 @@ const AI_EXAMPLES = [
 function Submit({ children, disabled }: { children: React.ReactNode; disabled?: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending || disabled} className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold disabled:opacity-60">
+    <button type="submit" disabled={pending || disabled} className="btn-primary inline-flex min-h-9 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold disabled:opacity-60">
       {pending ? "Opening Page Studio…" : children}
     </button>
   );
@@ -66,7 +66,7 @@ export function NewPageButton({ accountId, forms, big = false }: { accountId: st
           ))}
         </div>
       ) : (
-        <button type="button" onClick={() => setOpen("templates")} className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold">
+        <button type="button" onClick={() => setOpen("templates")} className="btn-primary inline-flex min-h-9 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold">
           <Icon name="plus" size={15} /> New page
         </button>
       )}
@@ -368,7 +368,7 @@ function AiBuilder({ accountId, forms }: { accountId: string; forms: FormOption[
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={run} className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold">
+        <button type="button" onClick={run} className="btn-primary inline-flex min-h-9 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold">
           <Icon name="spark" size={15} /> Draft my page
         </button>
         <span className="text-[12px] text-muted">Ctrl + Enter</span>

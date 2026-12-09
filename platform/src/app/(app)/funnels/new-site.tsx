@@ -16,7 +16,7 @@ type Kind = "funnel" | "website";
 function Submit({ children }: { children: React.ReactNode }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold disabled:opacity-60">
+    <button type="submit" disabled={pending} className="btn-primary inline-flex min-h-9 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold disabled:opacity-60">
       {pending ? "Creating…" : children}
     </button>
   );
@@ -29,7 +29,7 @@ export function NewSiteButton({ kind, variant = "ghost" }: { kind: Kind; variant
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`${variant === "primary" ? "btn-primary" : "btn-ghost"} inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-[14px] font-semibold`}
+        className={`${variant === "primary" ? "btn-primary" : "btn-ghost"} inline-flex min-h-9 items-center gap-2 rounded-xl px-4 text-[14px] font-semibold`}
       >
         <Icon name={kind === "funnel" ? "zap" : "layout"} size={15} /> New {kind}
       </button>
