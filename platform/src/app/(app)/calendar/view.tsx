@@ -97,7 +97,7 @@ export function CalendarView(props: {
           <div className="text-[16px] font-semibold tracking-[-0.01em]">{label}</div>
           <div className="text-[12px] text-muted">{upcoming} upcoming · times in {tz.replace(/_/g, " ")}</div>
         </div>
-        <div className="inline-flex rounded-[11px] border border-line bg-surface p-[3px]" role="tablist" aria-label="View">
+        <div className="inline-flex rounded-lg border border-line bg-surface p-[3px]" role="tablist" aria-label="View">
           {(["day", "week", "month", "list"] as const).map((v) => (
             <Link key={v} href={href({ view: v })} role="tab" aria-selected={view === v} className={`rounded-lg px-3 py-1.5 text-[12.5px] font-semibold capitalize ${view === v ? "bg-white text-navy shadow-sm" : "text-muted hover:text-navy"}`}>
               {v}
@@ -125,10 +125,9 @@ export function CalendarView(props: {
       </div>
 
       {calendars.length === 0 && (
-        <div className="card relative overflow-hidden p-5">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(47,168,235,0.25),transparent_70%)]" />
-          <div className="relative max-w-xl">
-            <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Set up your first booking page</h2>
+        <div className="card p-5">
+          <div className="max-w-xl">
+            <h2 className="text-[16px] font-semibold tracking-[-0.015em]">Set up your first booking page</h2>
             <p className="mt-2 text-[14px] leading-relaxed text-muted">A booking page is the link people use to pick a time. Choose who takes the calls, connect Google or Outlook so busy times are blocked, and bookings land here, in the pipeline and in your workflows.</p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Link href="/calendar/booking-pages" className="btn-primary inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-[13.5px] font-semibold"><Icon name="plus" size={14} /> Create a booking page</Link>

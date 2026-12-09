@@ -22,7 +22,7 @@
   --color-tint: #f5f8fd;
   --color-chip: #edf3fd;
   --color-surface: #f6f7f9;
-  --color-canvas: #f4f5f7;
+  --color-canvas: #f7f8fa;
   --color-line: #eaecf0;
   --color-line-strong: #dcdfe5;
   --color-ok: #0f7b4f;
@@ -53,7 +53,6 @@ body {
   font-family: var(--font-sans);
   line-height: 1.5;
   letter-spacing: -0.011em;
-  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
 }
 
@@ -72,7 +71,7 @@ body {
 @utility card {
   background: #ffffff;
   border: 1px solid var(--color-line);
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: var(--shadow-card);
 }
 
@@ -99,21 +98,20 @@ body {
   color: transparent;
 }
 
-/* The sidebar: Scalency blue, deeper at the top, with a soft cyan glow. */
+/* Login and workspace-picker panels: Scalency blue. */
 @utility sidebar-blue {
-  background:
-    radial-gradient(120% 60% at 0% 0%, var(--sidebar-glow, color-mix(in srgb, var(--color-brand-3) 22%, transparent)), transparent 60%),
-    linear-gradient(180deg, var(--sidebar-from, #0a3fa6) 0%, var(--sidebar-to, var(--color-brand)) 100%);
+  background: linear-gradient(180deg, var(--sidebar-from, #0a3fa6) 0%, var(--sidebar-to, var(--color-brand)) 100%);
 }
 
-/* Primary button: the logo gradient, with a gentle lift on hover. */
+/* Primary button: solid workspace colour, a shade darker on hover. */
 @utility btn-primary {
-  background: linear-gradient(135deg, var(--color-brand) 0%, var(--color-brand-2) 140%);
+  background: var(--color-brand);
   color: #ffffff;
   border: 1px solid var(--color-brand);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   transition: background-color 0.15s ease;
   &:hover {
-    background: linear-gradient(135deg, var(--color-brand-dark) 0%, var(--color-brand) 140%);
+    background: var(--color-brand-dark);
     border-color: var(--color-brand-dark);
   }
   &:disabled {
@@ -137,8 +135,8 @@ body {
 /* Form fields. */
 @utility field {
   width: 100%;
-  min-height: 38px;
-  border-radius: 10px;
+  min-height: 36px;
+  border-radius: 8px;
   border: 1px solid var(--color-line-strong);
   background: #ffffff;
   padding: 0 10px;
@@ -259,12 +257,9 @@ a.card:hover,
 .btn-ghost {
   transition: transform 0.12s ease, box-shadow 0.2s ease, background-color 0.15s ease, filter 0.15s ease;
 }
-.btn-primary:hover {
-  filter: brightness(1.05);
-}
 .btn-primary:active,
 .btn-ghost:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 @keyframes drawer-in {
   from { transform: translateX(24px); opacity: 0; }
@@ -341,28 +336,52 @@ button:not(:disabled), [role="button"], [role="tab"], summary, select, label:has
 }
 button:disabled { cursor: not-allowed; }
 
-/* The blue menu's soft, slowly drifting light. */
-.menu-orb {
+/* Menu tree: 2px curved lines in the workspace colour, joining each page to its area. The page
+   you're on gets a full-strength line, so the tree always matches the brand. */
+.tree-item { --tree: color-mix(in srgb, var(--color-brand) 42%, #e4e7ec); }
+.tree-item::before {
+  content: "";
   position: absolute;
-  border-radius: 9999px;
-  filter: blur(36px);
-  opacity: 0.55;
-  will-change: transform;
+  left: -15px;
+  top: 0;
+  width: 12px;
+  height: 17px;
+  border-left: 2px solid var(--tree);
+  border-bottom: 2px solid var(--tree);
+  border-bottom-left-radius: 8px;
 }
-.menu-orb-1 { width: 220px; height: 220px; left: -70px; top: -50px; background: color-mix(in srgb, var(--color-brand-3) 70%, transparent); animation: orbA 16s ease-in-out infinite; }
-.menu-orb-2 { width: 260px; height: 260px; right: -120px; top: 38%; background: color-mix(in srgb, var(--color-brand-2) 75%, transparent); animation: orbB 20s ease-in-out infinite; }
-.menu-orb-3 { width: 200px; height: 200px; left: -40px; bottom: -60px; background: color-mix(in srgb, var(--color-brand-3) 55%, transparent); animation: orbC 18s ease-in-out infinite; }
-@keyframes orbA { 50% { transform: translate(60px, 120px) scale(1.15); } }
-@keyframes orbB { 50% { transform: translate(-70px, -90px) scale(0.9); } }
-@keyframes orbC { 50% { transform: translate(80px, -70px) scale(1.1); } }
-@media (prefers-reduced-motion: reduce) { .menu-orb { animation: none; } }
+.tree-item:not(.is-last)::after {
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: 0;
+  bottom: -1px;
+  width: 2px;
+  background: var(--tree);
+}
+.tree-item.is-here::before { border-color: var(--color-brand); }
 
-/* The glow that follows the pointer over the blue menu. */
-.menu-pointer-glow {
+/* Labels for the icon rail, shown beside the icon on hover or keyboard focus. */
+.rail-tip {
+  pointer-events: none;
   position: absolute;
-  inset: 0;
-  opacity: var(--glow-o, 0);
-  transition: opacity 0.35s ease;
-  background: radial-gradient(260px circle at var(--glow-x, 50%) var(--glow-y, 30%), color-mix(in srgb, var(--color-brand-3) 55%, transparent), color-mix(in srgb, var(--color-brand-2) 20%, transparent) 45%, transparent 70%);
+  left: calc(100% + 10px);
+  top: 50%;
+  z-index: 60;
+  transform: translate(-4px, -50%);
+  white-space: nowrap;
+  border-radius: 6px;
+  background: #101828;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #ffffff;
+  opacity: 0;
+  transition: opacity 0.12s ease, transform 0.12s ease;
 }
-@media (prefers-reduced-motion: reduce) { .menu-pointer-glow { transition: none; } }
+.rail-btn:hover .rail-tip,
+.rail-btn:focus-visible .rail-tip {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+@media (prefers-reduced-motion: reduce) { .rail-tip { transition: none; } }

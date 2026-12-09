@@ -212,7 +212,7 @@ export function SetupWizard({
         )}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
           <p className="text-[12.5px] text-muted">Next, we suggest your setup. Nothing is built until you approve it.</p>
-          <button type="button" onClick={suggest} className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold">
+          <button type="button" onClick={suggest} className="btn-primary inline-flex min-h-9 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold">
             Continue <Icon name="arrow" size={16} />
           </button>
         </div>
@@ -764,7 +764,7 @@ function Review({
               if (msg) setError(msg);
             })
           }
-          className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold disabled:opacity-70"
+          className="btn-primary inline-flex min-h-9 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold disabled:opacity-70"
         >
           <Icon name="check" size={16} /> {pending ? "Building…" : "Build my workspace"}
         </button>

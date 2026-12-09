@@ -114,7 +114,7 @@ export function SetterEditor({
   // Six areas instead of eleven tabs; areas with more than one part show a small switcher.
   const inGhl = setter.engine !== "scalency";
   const groups: { key: string; label: string; icon: IconName; parts: [Tab, string][] }[] = [
-    { key: "setup", label: "Setup", icon: "building", parts: [["clinic", "Your business"], ["ghl", "Where it works"]] },
+    { key: "setup", label: "Setup", icon: "building", parts: [["clinic", "Your business"], ["ghl", "Booking and calendar"]] },
     { key: "knowledge", label: "Knowledge", icon: "book", parts: [["knowledge", "Knowledge"]] },
     { key: "follow", label: "Follow-ups", icon: "zap", parts: [["journey", "Follow-up plan"], ["rules", "Hours and alerts"]] },
     {
@@ -170,7 +170,7 @@ export function SetterEditor({
         <p className="rounded-xl bg-warn-bg px-4 py-2.5 text-[13px] text-warn">
           {setter.engine === "scalency" ? (
             <>
-              Test mode: every message the AI writes goes to the test email or phone in <strong>Settings</strong>, not to the lead. Tag a contact <strong>AI setter</strong> to try it.
+              Trying it out: the AI&apos;s messages come to you, not to the lead. Tag yourself as a contact with <strong>AI setter</strong> to try it.
             </>
           ) : (
             <>
@@ -706,11 +706,13 @@ function WhereTab({ setter, ro, pages }: { setter: Setter; ro: boolean; pages: B
   );
   return (
     <div className="flex flex-col gap-4">
-      <Section title="Where the AI works" text="Pick one. You can switch later; conversations already running stay where they started.">
-        <div className="flex flex-col gap-3 sm:flex-row">
-          {choice("scalency", "Inside Scalency", "Uses your Scalency contacts, inbox and a booking page. Emails go from your own mailbox or domain (Settings, Email). No GHL needed.")}
-          {choice("ghl", "In GoHighLevel", "Uses a GHL sub-account's contacts, calendar, phone number and inbox.")}
-        </div>
+      <Section title="Booking" text="The AI works inside Scalency: your contacts, inbox, phone and calendar. Emails go from your own mailbox or domain (Settings, Email sending).">
+        {setter.engine === "ghl" && (
+          <div className="flex flex-col gap-3 sm:flex-row">
+            {choice("scalency", "Inside Scalency", "Move this AI setter to Scalency's own contacts, inbox and calendar.")}
+            {choice("ghl", "Keep it in GoHighLevel", "This setter was set up in a GHL sub-account before Scalency had its own calendar and inbox.")}
+          </div>
+        )}
         {engine === "scalency" && (
           <>
             <label className={label}>
@@ -1370,7 +1372,7 @@ function TestTab({ setterId, b, r }: { setterId: string; b: SetterBusiness; r: S
           }}
         >
           <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Reply as the lead…" className="field h-11 min-w-0 flex-1 text-[14px]" disabled={pending} />
-          <button type="submit" disabled={pending || !text.trim()} className="btn-primary inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 text-[13.5px] font-semibold disabled:opacity-50">
+          <button type="submit" disabled={pending || !text.trim()} className="btn-primary inline-flex min-h-9 items-center gap-1.5 rounded-xl px-4 text-[13.5px] font-semibold disabled:opacity-50">
             <Icon name="send" size={14} /> Send
           </button>
         </form>

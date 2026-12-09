@@ -22,7 +22,7 @@ export async function createSetter() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("setter_agents")
-    .insert({ account_id: ws.account.id, name: "AI setter", status: "off", business: blankBusiness(ws.account.name), rules: DEFAULT_RULES })
+    .insert({ account_id: ws.account.id, name: "AI setter", status: "off", engine: "scalency", business: blankBusiness(ws.account.name), rules: DEFAULT_RULES })
     .select("id")
     .single();
   if (error || !data) redirect("/agents?error=1");

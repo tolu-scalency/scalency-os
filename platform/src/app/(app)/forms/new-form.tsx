@@ -25,7 +25,7 @@ const AI_EXAMPLES = [
 function SubmitButton({ children, disabled }: { children: React.ReactNode; disabled?: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending || disabled} className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold disabled:opacity-60">
+    <button type="submit" disabled={pending || disabled} className="btn-primary inline-flex min-h-9 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold disabled:opacity-60">
       {pending ? "Opening Form Studio..." : children}
     </button>
   );
@@ -83,7 +83,7 @@ export function NewFormButton({ accountId, label = "New form", big = false }: { 
     );
   return (
     <>
-      <button type="button" onClick={() => setOpen("templates")} className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold">
+      <button type="button" onClick={() => setOpen("templates")} className="btn-primary inline-flex min-h-9 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold">
         <Icon name="plus" size={15} /> {label}
       </button>
       {open && <NewFormDialog accountId={accountId} initial={open} onClose={() => setOpen(null)} />}
@@ -398,7 +398,7 @@ function AiBuilder({ accountId }: { accountId: string }) {
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={run} className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold">
+        <button type="button" onClick={run} className="btn-primary inline-flex min-h-9 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold">
           <Icon name="spark" size={15} /> Draft my form
         </button>
         <span className="text-[12px] text-muted">Ctrl + Enter</span>

@@ -75,7 +75,7 @@ export async function AiInbox({ accountId, selectedId, canManage }: { accountId:
         </div>
         {threads.length === 0 ? (
           <div className="m-4 rounded-xl border border-dashed border-line-strong p-6 text-center text-[13.5px] text-muted">
-            No AI setter conversations yet. When a new lead comes in through GHL, the conversation shows here.
+            No AI setter conversations yet. When a new lead comes in, the conversation shows here.
           </div>
         ) : (
           <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
@@ -143,7 +143,7 @@ export async function AiInbox({ accountId, selectedId, canManage }: { accountId:
                   </li>
                 ) : (
                   <li key={m.id} className={`flex ${m.role === "ai" ? "justify-end" : "justify-start"}`}>
-                    <div className={`max-w-[88%] rounded-[14px] px-3.5 py-2.5 sm:max-w-[560px] ${m.role === "ai" ? "rounded-tr-[4px] bg-[#eef3fb]" : "rounded-tl-[4px] bg-[#f2f4f7]"}`}>
+                    <div className={`max-w-[88%] rounded-xl px-3.5 py-2.5 sm:max-w-[560px] ${m.role === "ai" ? "rounded-tr-[4px] bg-[#eef3fb]" : "rounded-tl-[4px] bg-[#f2f4f7]"}`}>
                       <p className="whitespace-pre-wrap text-[13.5px] leading-relaxed">{m.body}</p>
                       <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-faint">
                         <Icon name={m.role === "ai" ? "spark" : m.channel === "Email" || m.channel === "TYPE_EMAIL" ? "mail" : "phone"} size={11} />
@@ -157,7 +157,7 @@ export async function AiInbox({ accountId, selectedId, canManage }: { accountId:
             <div className="flex-none border-t border-line bg-white p-3 sm:p-4">
               {selected.note && <p className="mb-2 text-center text-[12.5px] font-medium text-navy">{selected.note}</p>}
               <p className="mb-2 text-center text-[12.5px] text-muted">
-                Replies to this lead are sent from GHL. If you reply there yourself, the AI steps back.
+                If you reply to this lead yourself, the AI steps back.
               </p>
               {canManage && <SetterThreadButtons id={selected.id} state={selected.state} contacted={Boolean(selected.last_outbound_at)} />}
             </div>

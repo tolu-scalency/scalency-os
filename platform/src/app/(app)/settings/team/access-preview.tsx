@@ -160,7 +160,7 @@ export function InviteAccessPicker({ options, defaultValue }: { options: RoleOpt
         ))}
       </select>
       {custom && <input type="hidden" name="permissions" value={JSON.stringify(custom)} />}
-      <button type="button" onClick={() => setShow(true)} className="btn-ghost inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-[13px] font-semibold">
+      <button type="button" onClick={() => setShow(true)} className="btn-ghost inline-flex min-h-9 items-center gap-1.5 rounded-xl px-3 text-[13px] font-semibold">
         <Icon name="shield" size={14} /> {custom ? "Custom access" : "Choose access"}
       </button>
       {show && role && (

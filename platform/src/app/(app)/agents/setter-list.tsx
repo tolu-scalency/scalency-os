@@ -49,7 +49,7 @@ export function SetterList({ rows, canEdit }: { rows: SetterRow[]; canEdit: bool
   return (
     <div className="card overflow-hidden">
       {canEdit && (
-        <div className="flex min-h-12 items-center gap-3 border-b border-line px-5 py-2">
+        <div className="flex min-h-10 items-center gap-3 border-b border-line px-5 py-2">
           <label className="flex items-center gap-2 text-[13px] text-muted">
             <input type="checkbox" checked={all} onChange={() => setPicked(all ? new Set() : new Set(rows.map((r) => r.id)))} className="h-4 w-4 accent-[var(--color-brand)]" />
             {picked.size ? `${picked.size} selected` : "Select all"}

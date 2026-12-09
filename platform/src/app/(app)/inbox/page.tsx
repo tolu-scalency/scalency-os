@@ -1,3 +1,4 @@
+import { isPlatformAdmin } from "@/lib/deliver";
 import { shortId } from "@/lib/short-id-shared";
 import type { Metadata } from "next";
 import { ActionForm, SubmitButton } from "@/components/action-form";
@@ -30,7 +31,7 @@ export default async function InboxPage(props: PageProps<"/inbox">) {
   const composer = !can(ws, "inbox.send") ? (
     <p className="text-center text-[13px] text-muted">You can read conversations here. Ask the workspace owner if you need to reply.</p>
   ) : selected ? (
-    <ActionForm action={sendMessage} resetOnOk className="flex flex-col gap-2 rounded-[14px] border border-line bg-white p-2.5 focus-within:border-line-strong">
+    <ActionForm action={sendMessage} resetOnOk className="flex flex-col gap-2 rounded-xl border border-line bg-white p-2.5 focus-within:border-line-strong">
       <input type="hidden" name="contact_id" value={selected.contactId} />
       <ChannelPicker />
       <div className="flex justify-end">
@@ -47,7 +48,7 @@ export default async function InboxPage(props: PageProps<"/inbox">) {
       messages={messages}
       picked={typeof params.c === "string"}
       q={q}
-      testMode={ws.account.testMode}
+      testMode={ws.account.testMode && isPlatformAdmin(ws.userEmail)}
       composer={composer}
       now={new Date()}
     />

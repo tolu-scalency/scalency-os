@@ -44,7 +44,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
 export function SettingsTabs() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Settings" className="lg:sticky lg:top-20">
+    <nav aria-label="Settings" className="quiet-scroll lg:sticky lg:top-[calc(var(--chrome-h,56px)+16px)] lg:z-10 lg:max-h-[calc(100vh-var(--chrome-h,56px)-32px)] lg:self-start lg:overflow-y-auto">
       {/* Phone and tablet: one sliding row */}
       <ul className="quiet-scroll -mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:hidden">
         {GROUPS.flatMap((g) => g.items).map((t) => {

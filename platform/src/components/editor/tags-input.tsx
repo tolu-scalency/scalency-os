@@ -31,7 +31,7 @@ export function TagsInput({ value, onChange, suggestions, max = 10, placeholder 
     <div className={`relative ${focus ? "z-40" : ""}`}>
       <div
         onClick={() => input.current?.focus()}
-        className={`field flex min-h-11 cursor-text flex-wrap items-center gap-1.5 py-1.5 ${focus ? "border-sky ring-2 ring-sky/20" : ""}`}
+        className={`field flex min-h-9 cursor-text flex-wrap items-center gap-1.5 py-1.5 ${focus ? "border-sky ring-2 ring-sky/20" : ""}`}
       >
         {value.map((t) => (
           <span key={t} className="inline-flex items-center gap-1 rounded-full bg-chip py-0.5 pl-2.5 pr-1 text-[12.5px] font-medium text-brand">
