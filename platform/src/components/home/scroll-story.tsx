@@ -41,11 +41,24 @@ function useProgress<T extends HTMLElement>(onStep?: (p: number) => void) {
   return ref;
 }
 
-export function ScrollStory() {
+/** The three parts, used apart on the homepage so the moving sections sit between them. */
+export function StoryWindow() {
   return (
     <div className="st">
       <Reveal />
+    </div>
+  );
+}
+export function StorySteps() {
+  return (
+    <div className="st">
       <Steps />
+    </div>
+  );
+}
+export function StoryFeatures() {
+  return (
+    <div className="st">
       <Reel />
     </div>
   );
@@ -140,7 +153,7 @@ function Steps() {
   return (
     <section ref={ref} className="st-steps" aria-label="How Scalency works" style={{ ["--n" as string]: STEPS.length }}>
       <div className="st-pin">
-        <div className="st-steps-head">
+        <div className="st-steps-head rv">
           <p className="st-kicker">How it works</p>
           <h2>From enquiry to booked call, without the chasing.</h2>
         </div>

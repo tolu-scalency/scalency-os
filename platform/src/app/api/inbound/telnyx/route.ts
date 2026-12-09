@@ -1,9 +1,11 @@
 import { adminClient } from "@/lib/admin";
 import { callAction, decodeState, encodeState, verifySignature } from "@/lib/phone/telnyx";
+import { analyseCall, transcribeOn } from "@/lib/phone/coach";
 
 // Call events from the phone line (Telnyx). Set this as the webhook URL on the Call Control
 // application and on the credential connection: https://os.scalency.us/api/inbound/telnyx
 // Every event is signed; anything unsigned or older than 5 minutes is refused.
+// With TELNYX_TRANSCRIBE=on, answered calls are transcribed live and the AI scores the call when it ends.
 
 type P = Record<string, unknown>;
 type Admin = NonNullable<ReturnType<typeof adminClient>>;
@@ -30,6 +32,7 @@ export async function POST(req: Request) {
     else if (type === "call.answered") await answered(admin, p);
     else if (type === "call.hangup") await hungUp(admin, p);
     else if (type === "call.recording.saved") await recordingSaved(admin, p);
+    else if (type === "call.transcription") await transcriptLine(admin, p);
     else if (type === "number_order.complete") await orderComplete(admin, p);
   } catch (e) {
     console.error("[telnyx]", type, (e as Error).message);
@@ -108,6 +111,24 @@ async function answered(admin: Admin, p: P) {
     await callAction(p.call_control_id as string, "record_start", { format: "mp3", channels: "dual", client_state: encodeState(call.id as string) });
     await admin.from("calls").update({ recording_on: true }).eq("id", call.id);
   }
+  // Transcripts follow the same choice as recording: nothing is transcribed on calls that aren't recorded.
+  if (record && transcribeOn()) {
+    await callAction(p.call_control_id as string, "transcription_start", { language: "en", transcription_tracks: "both", client_state: encodeState(call.id as string) });
+    await admin.from("calls").update({ transcript_status: "listening" }).eq("id", call.id);
+  }
+}
+
+/** One finished line of the live transcript. "inbound" is the other person, "outbound" is you. */
+async function transcriptLine(admin: Admin, p: P) {
+  const d = (p.transcription_data ?? {}) as P;
+  const text = String(d.transcript ?? "").trim();
+  if (!text || d.is_final === false) return;
+  const call = await findCall(admin, p);
+  if (!call) return;
+  const track = String(p.transcription_track ?? d.transcription_track ?? "");
+  const them = call.direction === "inbound" ? "inbound" : "outbound";
+  const who = track ? (track.startsWith(them) ? "Them" : "You") : "";
+  await admin.rpc("append_call_transcript", { target_call: call.id, line: who ? `${who}: ${text}` : text });
 }
 
 function outcomeFor(call: { direction: string; answered_at: string | null }, cause: string) {
@@ -125,6 +146,11 @@ async function hungUp(admin: Admin, p: P) {
   const status = outcomeFor(call as { direction: string; answered_at: string | null }, String(p.hangup_cause ?? ""));
   const secs = call.answered_at ? Math.max(0, Math.round((now.getTime() - new Date(call.answered_at as string).getTime()) / 1000)) : 0;
   await admin.from("calls").update({ status, ended_at: now.toISOString(), duration_seconds: secs, recording_on: false }).eq("id", call.id);
+  // Score the call once the last transcript lines are in.
+  if (status === "completed" && secs >= 20 && transcribeOn()) {
+    await new Promise((r) => setTimeout(r, 4000));
+    await analyseCall(admin, call.id as string).catch((e) => console.error("[coach]", (e as Error).message));
+  }
   if (!call.contact_id) return;
   const mins = secs >= 60 ? `${Math.floor(secs / 60)} min ${secs % 60} sec` : `${secs} sec`;
   const summary =

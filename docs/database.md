@@ -373,6 +373,15 @@ Telnyx is the phone line behind the scenes; customers only see Scalency.
 - `setter_agents.engine` now defaults to `scalency`. Setters that were never connected to a GHL sub-account were moved to `scalency`. Setters already connected to GHL keep working there.
 - `accounts.test_mode` defaults to false, and the trigger `accounts_start_live` makes every new workspace start live. Existing workspaces keep their setting. Only Scalency's own team (PLATFORM_ADMIN_EMAILS) sees the test mode switch and banner.
 
+## Channels, website chat and call transcripts (20261219090000_channels_widget_dialer.sql, SQL-31)
+- `messages.channel` can now be `email`, `sms`, `whatsapp`, `instagram`, `messenger` or `chat`. Only emails need a subject (`messages_subject_check`).
+- `setter_on_inbound()` remembers which channel the lead wrote on, so the AI setter answers on the same one.
+- `chat_widgets`: one per workspace. `public_key` goes in the website snippet (`/widget/<key>`). Members read it; owners and admins create and edit it.
+- `chat_sessions`: one per website visitor (a random token kept in their browser), linked to the contact. Server only.
+- `channel_connections`: a workspace's WhatsApp number (phone number id), Facebook page or Instagram account, with its Meta access token sealed (AES-GCM, `lib/secret-box.ts`). Server only; the token is never sent to the browser.
+- `contact_handles`: how a contact is known on WhatsApp, Instagram, Messenger or website chat, so replies reach the right person. Server only.
+- `calls.ai_score` (0 to 100), `calls.ai_tips` (up to 3 tips) and `calls.transcript_status` sit next to the existing `transcript` and `summary`. `append_call_transcript(call, line)` adds live transcript lines (service role only).
+
 ## Not in this version yet
 
 Team notifications settings (Slack), payments and the inbox screens. They'll be added as new migrations when we build those parts.

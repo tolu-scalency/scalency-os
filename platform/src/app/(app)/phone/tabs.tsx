@@ -6,6 +6,7 @@ import { Icon, type IconName } from "@/components/icon";
 
 const tabs: { href: string; label: string; icon: IconName }[] = [
   { href: "/phone", label: "Calls", icon: "phone" },
+  { href: "/phone/dialer", label: "Power dialer", icon: "zap" },
   { href: "/phone/numbers", label: "Numbers", icon: "hash" },
 ];
 

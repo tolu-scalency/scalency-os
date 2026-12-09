@@ -1,6 +1,8 @@
 "use server";
 
 import { formatPence, getDashboard, getWorkspace, listContacts, listTasks } from "@/lib/data";
+import { aiReady, claude } from "@/lib/ai";
+import { NAV, SETTINGS_NAV } from "@/lib/nav";
 
 /** Quick contact search for the command bar. */
 export async function quickSearch(q: string) {
@@ -11,15 +13,26 @@ export async function quickSearch(q: string) {
   return rows.map((c) => ({ id: c.id, name: c.name, sub: c.email ?? c.phone ?? "", stage: c.stage }));
 }
 
+/** Where things are in Scalency, so the assistant can tell people how to do things. */
+function appGuide() {
+  const lines = [...NAV, SETTINGS_NAV].map((g) => `${g.label}: ${(g.links ?? []).filter((l) => !l.soon).map((l) => `${l.label} (${l.href})`).join(", ")}`);
+  return [
+    "Where things are in Scalency (menu area: pages):",
+    ...lines,
+    "Shortcuts on the left rail: Ask AI, Build with AI (set up my business, build a workflow, build a page or form, write emails, import contacts), Create (contact, booking, task, workflow, page, form), Inbox, Calendar, Contacts, Pipeline, Tasks, the dialler, notifications and Settings.",
+    "Custom values like {{first_name}} can go in any message: use Insert field in the message box.",
+    "Connect Google Calendar or Outlook in Calendar, Connections. Change colours and logo in Settings, Branding and menu. Add people in Settings, Members.",
+  ].join("\n");
+}
+
 /**
- * Answers a question about the workspace with Claude. Needs ANTHROPIC_API_KEY in Netlify's
- * environment variables. Only a short summary of the workspace is sent, never the whole database.
+ * Answers a question about the workspace, or about how to do something in Scalency, with Claude.
+ * Needs ANTHROPIC_API_KEY in Netlify. Only a short summary of the workspace is sent, never the whole database.
  */
 export async function askAI(question: string): Promise<{ answer?: string; notice?: string }> {
   const q = question.trim().slice(0, 1000);
   if (!q) return { notice: "Ask a question first." };
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return { notice: "The AI assistant isn't switched on yet. Add an Anthropic API key in Netlify (ANTHROPIC_API_KEY) and it will answer here." };
+  if (!aiReady()) return { notice: "The AI assistant isn't switched on yet. Add an Anthropic API key in Netlify (ANTHROPIC_API_KEY) and it will answer here." };
 
   const ws = await getWorkspace();
   const [d, contacts, tasks] = await Promise.all([getDashboard(ws.account.id), listContacts(ws.account.id, "", 25), listTasks(ws.account.id, "open", 15)]);
@@ -31,25 +44,15 @@ export async function askAI(question: string): Promise<{ answer?: string; notice
     `Open tasks: ${tasks.map((t) => `${t.title}${t.dueOn ? ` due ${t.dueOn}` : ""}${t.contactName ? ` for ${t.contactName}` : ""}`).join("; ") || "none"}.`,
   ].join("\n");
 
-  try {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { authorization: `Bearer ${key}`, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({
-        model: process.env.ANTHROPIC_MODEL || "claude-haiku-5-5",
-        max_tokens: 700,
-        system:
-          "You are the AI assistant inside this business's CRM workspace. Answer briefly and practically in UK English, using the workspace summary. If the summary doesn't contain the answer, say so and suggest where in the app to look. No hype.\n\n" +
-          summary,
-        messages: [{ role: "user", content: q }],
-      }),
-      cache: "no-store",
-    });
-    if (!res.ok) return { notice: "The AI assistant couldn't answer just now. Please try again in a moment." };
-    const data = (await res.json()) as { content?: { type: string; text?: string }[] };
-    const answer = data.content?.filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
-    return answer ? { answer } : { notice: "No answer came back. Try rephrasing." };
-  } catch {
-    return { notice: "The AI assistant couldn't be reached. Please try again." };
-  }
+  const r = await claude({
+    fast: true,
+    maxTokens: 700,
+    system:
+      "You are Scalency's assistant inside this business's CRM. Answer briefly and practically in UK English, no hype, no em dashes. For questions about their data, use the workspace summary. For how-to questions, give short numbered steps using the exact menu and page names below. If you don't know, say so and suggest where to look.\n\n" +
+      summary +
+      "\n\n" +
+      appGuide(),
+    messages: [{ role: "user", content: q }],
+  });
+  return r.text ? { answer: r.text } : { notice: r.error ?? "No answer came back. Try rephrasing." };
 }

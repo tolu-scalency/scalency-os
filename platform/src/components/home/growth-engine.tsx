@@ -7,7 +7,7 @@ import { Icon, type IconName } from "@/components/icon";
 
 const GEN: { icon: IconName; title: string; text: string }[] = [
   { icon: "megaphone", title: "Ads that bring enquiries", text: "Meta and Google ads built, run and improved for you." },
-  { icon: "image", title: "AI creative studio", text: "Ads and posts written for you, checked against UK ad rules." },
+  { icon: "image", title: "AI creative studio", text: "Ads and posts written for you, approved by you before they run." },
   { icon: "funnel", title: "Funnels and booking pages", text: "Landing pages and applications that qualify every lead." },
 ];
 const CONV: { icon: IconName; title: string; text: string }[] = [
@@ -41,7 +41,7 @@ export function GrowthEngine() {
                 <div className="ge-ad-img" />
                 <div className="ge-ad-line" />
                 <div className="ge-ad-line ge-short" />
-                <span className="ge-ok">✓ Passes UK ad rules</span>
+                <span className="ge-ok">✓ Approved</span>
               </div>
               <div className="ge-ad ge-ad-2">
                 <div className="ge-ad-img ge-img-2" />

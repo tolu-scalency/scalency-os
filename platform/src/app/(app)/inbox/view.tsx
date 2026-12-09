@@ -1,14 +1,18 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Icon } from "@/components/icon";
+import { Icon, type IconName } from "@/components/icon";
 import { Avatar } from "@/components/ui";
 import { timeAgo, type InboxMessage, type Thread } from "@/lib/data";
 import { InboxTabs } from "./tabs";
 
 // The inbox, laid out like a chat app: conversations on the left, the chat in the middle,
-// and who you're talking to on the right. Calm greys; blue only on the Send button.
+// and who you're talking to on the right. Email, text, WhatsApp, Instagram, Messenger and website
+// chat all sit in one thread per person.
 
 export type InboxContact = { id: string; short: string; name: string; initials: string; email: string | null; phone: string | null; source: string | null; tags: string[]; stage: string | null };
+
+const CHANNEL_ICON: Record<string, IconName> = { email: "mail", sms: "sms", whatsapp: "whatsapp", instagram: "camera", messenger: "chat", chat: "chat" };
+const CHANNEL_LABEL: Record<string, string> = { email: "Email", sms: "Text", whatsapp: "WhatsApp", instagram: "Instagram", messenger: "Messenger", chat: "Website chat" };
 
 const statusLabel: Record<string, string> = { held_test_mode: "Test mode, not sent yet", queued: "Queued", sent: "Sent", delivered: "Delivered", failed: "Failed", received: "Received" };
 
@@ -32,6 +36,7 @@ export function InboxView({
   q,
   testMode,
   composer,
+  actions,
   now,
 }: {
   threads: Thread[];
@@ -42,6 +47,7 @@ export function InboxView({
   q: string;
   testMode: boolean;
   composer: ReactNode;
+  actions?: ReactNode;
   now: Date;
 }) {
   const today = threads.filter((t) => dayLabel(t.lastAt, now) === "Today");
@@ -102,7 +108,7 @@ export function InboxView({
                                 <span className="whitespace-nowrap text-[11.5px] text-faint">{dayLabel(t.lastAt, now) === "Today" ? clock(t.lastAt) : timeAgo(t.lastAt)}</span>
                               </span>
                               <span className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-muted">
-                                <Icon name={t.channel === "sms" ? "phone" : "mail"} size={12} className="flex-none text-faint" />
+                                <Icon name={CHANNEL_ICON[t.channel] ?? "mail"} size={12} className="flex-none text-faint" />
                                 <span className="truncate">{t.last}</span>
                               </span>
                             </span>
@@ -127,7 +133,7 @@ export function InboxView({
             </div>
           ) : (
             <>
-              <header className="flex flex-none items-center gap-3 border-b border-line px-5 py-3.5">
+              <header className="flex flex-none items-center gap-3 border-b border-line px-4 py-3">
                 <Link href="/inbox" className="text-muted md:hidden" aria-label="Back"><Icon name="arrowLeft" size={18} /></Link>
                 <Avatar initials={selected.initials} size={38} />
                 <div className="min-w-0">
@@ -138,13 +144,9 @@ export function InboxView({
                   <div className="truncate text-[12.5px] text-muted">{contact?.phone ?? contact?.email ?? ""}</div>
                 </div>
                 <div className="ml-auto flex items-center gap-1.5">
-                  {contact?.phone && (
-                    <Link href={`/phone?to=${encodeURIComponent(contact.phone)}&contact=${contact.id}`} aria-label="Call" title="Call" className="btn-ghost inline-flex h-9 w-9 items-center justify-center rounded-[10px]">
-                      <Icon name="phone" size={16} />
-                    </Link>
-                  )}
+                  {actions}
                   {contact && (
-                    <Link href={`/contacts/${contact.short}`} className="btn-ghost hidden h-9 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium sm:inline-flex">
+                    <Link href={`/contacts/${contact.short}`} className="btn-ghost hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-[13px] font-medium 2xl:inline-flex">
                       Open contact
                     </Link>
                   )}
@@ -166,6 +168,7 @@ export function InboxView({
                         <div className="flex items-baseline gap-2 text-[12.5px]">
                           <span className="font-semibold">{selected.name}</span>
                           <span className="text-faint">{clock(r.m.createdAt)}</span>
+                          {r.m.channel !== "email" && <span className="inline-flex items-center gap-1 text-[11px] text-faint"><Icon name={CHANNEL_ICON[r.m.channel] ?? "mail"} size={11} />{CHANNEL_LABEL[r.m.channel]}</span>}
                         </div>
                         <div className="mt-1 rounded-xl rounded-tl-[4px] bg-[#f2f4f7] px-3.5 py-2.5">
                           {r.m.subject && <div className="mb-1 text-[13px] font-semibold">{r.m.subject}</div>}
@@ -180,7 +183,8 @@ export function InboxView({
                         <p className="whitespace-pre-wrap text-[13.5px] leading-relaxed">{r.m.body}</p>
                       </div>
                       <div className="mt-1 flex items-center gap-1.5 text-[11px] text-faint">
-                        <Icon name={r.m.channel === "sms" ? "phone" : "mail"} size={11} />
+                        <Icon name={CHANNEL_ICON[r.m.channel] ?? "mail"} size={11} />
+                        {CHANNEL_LABEL[r.m.channel]} ·
                         {r.m.status === "held_test_mode" && r.m.sentAt ? "Sent to test inbox" : (statusLabel[r.m.status] ?? r.m.status)}
                         {r.m.error ? ` (${r.m.error})` : ""} · {clock(r.m.createdAt)}
                       </div>

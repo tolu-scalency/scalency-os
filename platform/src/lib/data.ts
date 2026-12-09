@@ -848,7 +848,7 @@ export async function listChatMessages(accountId: string, channelId: string, nam
 }
 
 export type Thread = { contactId: string; name: string; initials: string; last: string; lastAt: string; channel: string; count: number };
-export type InboxMessage = { id: string; channel: "email" | "sms"; direction: "outbound" | "inbound"; subject: string | null; body: string; status: string; toAddress: string; createdAt: string; sentAt: string | null; error: string | null };
+export type InboxMessage = { id: string; channel: "email" | "sms" | "whatsapp" | "instagram" | "messenger" | "chat"; direction: "outbound" | "inbound"; subject: string | null; body: string; status: string; toAddress: string; createdAt: string; sentAt: string | null; error: string | null };
 
 /** Conversations grouped by contact, latest first. */
 export async function listThreads(accountId: string): Promise<Thread[]> {

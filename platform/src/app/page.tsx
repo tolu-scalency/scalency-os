@@ -3,7 +3,10 @@ import { homeHtml } from "@/components/home/home-html";
 import { SiteMotion } from "@/components/home/site-motion";
 import { AskLauncher } from "@/components/home/ask-launcher";
 import { HomeMotion } from "@/components/home/home-motion";
-import { ScrollStory } from "@/components/home/scroll-story";
+import { StoryFeatures, StorySteps, StoryWindow } from "@/components/home/scroll-story";
+import { FlowEngine } from "@/components/home/flow-engine";
+import { GrowthEngine } from "@/components/home/growth-engine";
+import { AiShowcase } from "@/components/home/ai-showcase";
 import { Contact, Faq } from "@/components/home/suite";
 import "@/components/home/home.css";
 import "@/components/home/hero.css";
@@ -15,9 +18,10 @@ export const metadata: Metadata = {
   description: "Scalency brings your leads, inbox, phone, calendar and follow-up into one place, with an AI setter that answers every enquiry and books the call.",
 };
 
-// A short page: the approved hero and industry strip, then the scroll story (the app window,
-// how it works, then each feature sliding up), the FAQ, a contact form, and the closing call to action
-// and footer.
+// The approved hero and industry strip, then scroll-story parts with the moving sections between
+// them: every channel flowing in, the app window growing, the two engines, the steps fanning out,
+// the AI front desk (live chat, feed, features), then each feature sliding up. Then the FAQ, a
+// contact form, and the closing call to action and footer.
 const sectionAt: number[] = [];
 for (let i = homeHtml.indexOf("<section"); i >= 0; i = homeHtml.indexOf("<section", i + 1)) sectionAt.push(i);
 const WHY_AT = sectionAt[2] ?? -1;
@@ -28,7 +32,7 @@ const ok = WHY_AT > 0 && AFTER_FAQ > WHY_AT;
 /** Wording fixes on the approved markup: Scalency is for any business, and test mode isn't a selling point. */
 function tidy(html: string) {
   return html
-    .replace('<a class="nl" href="#front-desk">AI front desk</a><a class="nl" href="#features">Features</a><a class="nl" href="#ai-features">AI system</a><a class="nl" href="#how">How it works</a><a class="nl" href="#integrations">Integrations</a><a class="nl" href="#faq">FAQ</a>', '<a class="nl" href="#platform">Platform</a><a class="nl" href="/pricing">Pricing</a><a class="nl" href="#faq">FAQ</a>')
+    .replace('<a class="nl" href="#front-desk">AI front desk</a><a class="nl" href="#features">Features</a><a class="nl" href="#ai-features">AI system</a><a class="nl" href="#how">How it works</a><a class="nl" href="#integrations">Integrations</a><a class="nl" href="#faq">FAQ</a>', '<a class="nl" href="#front-desk">AI front desk</a><a class="nl" href="#platform">Platform</a><a class="nl" href="/pricing">Pricing</a><a class="nl" href="#faq">FAQ</a>')
     .replace(/TEST MODE BEFORE GO-LIVE/g, "AI BUILT IN")
     .replace(/TEST MODE INCLUDED/g, "AI BUILT IN")
     .replace(/BUILT IN THE UK/g, "FOR ANY BUSINESS");
@@ -43,7 +47,12 @@ export default function Home() {
       <SiteMotion />
       <HomeMotion />
       <div dangerouslySetInnerHTML={{ __html: head }} />
-      {ok && <ScrollStory />}
+      {ok && <FlowEngine />}
+      {ok && <StoryWindow />}
+      {ok && <GrowthEngine />}
+      {ok && <StorySteps />}
+      {ok && <AiShowcase />}
+      {ok && <StoryFeatures />}
       {ok && (
         <section id="faq" className="suite sx-sec">
           <div className="wrap">

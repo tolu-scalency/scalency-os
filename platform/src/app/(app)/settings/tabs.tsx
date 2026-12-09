@@ -13,6 +13,8 @@ const GROUPS: { label: string; items: Item[] }[] = [
       { href: "/settings", label: "General", icon: "settings" },
       { href: "/settings/branding", label: "Branding and menu", icon: "layout" },
       { href: "/settings/email", label: "Email sending", icon: "mail" },
+      { href: "/settings/channels", label: "WhatsApp, Instagram, Messenger", icon: "chat" },
+      { href: "/inbox/chat-widget", label: "Website chat", icon: "inbox" },
       { href: "/phone/numbers", label: "Phone numbers", icon: "phone" },
     ],
   },

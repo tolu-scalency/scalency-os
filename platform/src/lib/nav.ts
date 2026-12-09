@@ -17,22 +17,16 @@ export const SOON_PAGES: SoonPage[] = [
   { slug: "ai-tasks", group: "home", icon: "tasks", title: "AI task list", tagline: "Tasks split into what the AI can do and what only you can do.", bullets: ["Reviewed overnight", "\"Do it\" button for AI tasks", "Everything logged"] },
   { slug: "roadmap", group: "home", icon: "activity", title: "Business roadmap", tagline: "Your plan to the revenue goal, with live progress.", bullets: ["Goals and milestones", "Progress from real numbers", "Weekly check-in"] },
   // Inbox
-  { slug: "chat-widget", group: "inbox", icon: "inbox", title: "Website chat", tagline: "A chat bubble for any website, answered by your AI setter.", bullets: ["Chats land in the inbox", "Collects name and phone", "AI replies day and night"] },
-  { slug: "social-dms", group: "inbox", icon: "share", title: "Instagram and Facebook", tagline: "Instagram and Facebook messages in the inbox.", bullets: ["Reply without leaving Scalency", "The AI answers new enquiries", "Leads created automatically"] },
-  { slug: "whatsapp", group: "inbox", icon: "inbox", title: "WhatsApp", tagline: "WhatsApp conversations next to email and texts.", bullets: ["One thread per person", "Templates for first messages", "Needs Meta approval"] },
   { slug: "tickets", group: "inbox", icon: "check", title: "Tickets", tagline: "Support requests with an owner and a status.", bullets: ["From email and chat", "Assign and track", "Reply templates"] },
   { slug: "comments", group: "inbox", icon: "at", title: "Comments", tagline: "YouTube, Instagram and TikTok comments in one place.", bullets: ["Reply from Scalency", "AI suggested replies", "Leads from comments"] },
   // Phone
-  { slug: "power-dialer", group: "phone", icon: "phone", title: "Power dialer", tagline: "Call through a list with one click.", bullets: ["Next call starts when you're ready", "Outcome and notes after each call", "Every call recorded and logged"] },
   { slug: "call-reporting", group: "phone", icon: "chart", title: "Call reports", tagline: "Calls made, answered, missed and booked.", bullets: ["By person and number", "AI call scores", "Busiest times"] },
   // AI
   { slug: "ai-agents", group: "ai", icon: "zap", title: "AI agents", tagline: "Jobs the AI runs for you, written in plain English.", bullets: ["\"Every Monday, chase unpaid invoices\"", "Runs on a schedule or when something happens", "Every action logged"] },
   { slug: "meeting-recorder", group: "ai", icon: "video", title: "Meeting recorder", tagline: "Records calls and meetings, then writes notes and tasks.", bullets: ["Transcripts", "Summaries on the contact", "One-click tasks"] },
-  { slug: "call-coaching", group: "ai", icon: "mic", title: "Call coaching", tagline: "Every sales call scored, with 3 things to improve.", bullets: ["Opener, questions, objections, next step", "Scores over time", "Best calls to learn from"] },
   { slug: "dictation", group: "ai", icon: "mic", title: "Voice typing", tagline: "Speak instead of typing, anywhere in Scalency.", bullets: ["Works in every text box", "Tidies up as you speak", "Any accent"] },
   // Contacts and sales
   { slug: "smart-lists", group: "contacts", icon: "filter", title: "Smart lists", tagline: "Saved filters that update themselves.", bullets: ["Filter by tags, fields and activity", "Bulk email, text or tag", "Share lists with the team"] },
-  { slug: "import", group: "contacts", icon: "upload", title: "Import contacts", tagline: "Bring contacts from a spreadsheet or another CRM.", bullets: ["AI matches the columns", "Skips duplicates", "Tags and stages come too"] },
   { slug: "call-log", group: "contacts", icon: "phone", title: "Sales call log", tagline: "Every sales call and its outcome.", bullets: ["Close rate and show rate", "By person", "Linked to the deal"] },
   { slug: "playbook", group: "contacts", icon: "book", title: "Sales playbook", tagline: "Scripts, questions and objection answers for the team.", bullets: ["Discovery questions", "Pricing rules", "Objection handling"] },
   // Marketing
@@ -98,14 +92,20 @@ export const NAV: NavGroup[] = [
     label: "Inbox",
     icon: "inbox",
     href: "/inbox",
-    links: [{ label: "Conversations", href: "/inbox" }, { label: "Team chat", href: "/chat" }, ...soonLinks("inbox")],
+    links: [
+      { label: "Conversations", href: "/inbox" },
+      { label: "Team chat", href: "/chat" },
+      { label: "Website chat", href: "/inbox/chat-widget" },
+      { label: "WhatsApp and social", href: "/settings/channels" },
+      ...soonLinks("inbox"),
+    ],
   },
   {
     key: "phone",
     label: "Phone",
     icon: "phone",
     href: "/phone",
-    links: [{ label: "Calls and dialler", href: "/phone" }, { label: "Phone numbers", href: "/phone/numbers" }, ...soonLinks("phone")],
+    links: [{ label: "Calls and dialler", href: "/phone" }, { label: "Power dialer", href: "/phone/dialer" }, { label: "Phone numbers", href: "/phone/numbers" }, ...soonLinks("phone")],
   },
   {
     key: "ai",
@@ -136,6 +136,7 @@ export const NAV: NavGroup[] = [
     href: "/contacts",
     links: [
       { label: "Contacts", href: "/contacts" },
+      { label: "Import contacts", href: "/contacts/import" },
       { label: "Pipeline", href: "/pipeline" },
       { label: "Opportunities", href: "/pipeline?view=list" },
       { label: "Notes", href: "/notes" },
@@ -188,7 +189,7 @@ export const NAV: NavGroup[] = [
     label: "Automations",
     icon: "zap",
     href: "/workflows",
-    links: [{ label: "Workflows", href: "/workflows" }, { label: "Set up with AI", href: "/ai-builder" }, ...soonLinks("automation")],
+    links: [{ label: "Workflows", href: "/workflows" }, { label: "Build with AI", href: "/ai-builder?do=workflow" }, { label: "Set up my business", href: "/ai-builder" }, ...soonLinks("automation")],
   },
   { key: "reporting", label: "Reports", icon: "chart", href: "/revenue", links: [{ label: "Revenue", href: "/revenue" }, { label: "AI results", href: "/ai-results" }, ...soonLinks("reporting")] },
 ];
@@ -205,6 +206,7 @@ export const SETTINGS_NAV: NavGroup = {
     { label: "Roles and access", href: "/settings/roles" },
     { label: "Custom fields", href: "/settings/fields" },
     { label: "Email sending", href: "/settings/email" },
+    { label: "Channels", href: "/settings/channels" },
     { label: "Integrations and health", href: "/settings/integrations" },
     { label: "Branding and menu", href: "/settings/branding" },
     { label: "Billing", href: "/settings/billing", soon: true },
@@ -271,6 +273,9 @@ export const PAGE_PERM: Record<string, Permission> = {
   "/settings/roles": "team.manage",
   "/settings/fields": "settings.manage",
   "/settings/email": "settings.manage",
+  "/settings/channels": "settings.manage",
+  "/contacts/import": "contacts.edit",
+  "/inbox/chat-widget": "settings.manage",
   "/settings/integrations": "settings.manage",
   "/settings/billing": "settings.manage",
   "/settings/notifications": "settings.manage",

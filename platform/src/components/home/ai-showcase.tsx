@@ -1,7 +1,7 @@
 "use client";
 
 // The homepage's AI front desk sections: a live chat that types itself, counting stats, the
-// feature bento with small moving visuals, the command centre feed, and the UK compliance band.
+// feature bento with small moving visuals, the command centre feed, and the guardrails band.
 // Everything moves, and everything rests for people who ask for reduced motion.
 
 import { useEffect, useRef, useState } from "react";
@@ -10,11 +10,11 @@ import { Icon, type IconName } from "@/components/icon";
 type Msg = { who: "lead" | "ai" | "event"; text: string };
 const CHAT: Msg[] = [
   { who: "lead", text: "hi" },
-  { who: "ai", text: "Hi Sarah, I'm Jane from Glow Aesthetics. Thanks for getting in touch! What are you hoping to have done?" },
-  { who: "lead", text: "thinking about my lips, never had anything before" },
-  { who: "ai", text: "Lovely, first time is exciting. Is it more about a bit of volume, or shape and definition?" },
-  { who: "lead", text: "a bit more volume but still natural" },
-  { who: "ai", text: "Natural is exactly what we do. Your free consultation is 30 minutes with our nurse prescriber. Thursday at 6pm or Saturday at 11am?" },
+  { who: "ai", text: "Hi Sarah, I'm Ava. Thanks for getting in touch! What can we help you with?" },
+  { who: "lead", text: "we're losing leads, nobody follows up fast enough" },
+  { who: "ai", text: "That's very common. Roughly how many enquiries do you get a week, and who answers them now?" },
+  { who: "lead", text: "about 40, mostly me in the evenings" },
+  { who: "ai", text: "Got it. A free 30-minute call would show you how to answer every one in under a minute. Thursday at 6pm or Saturday at 11am?" },
   { who: "lead", text: "saturday!" },
   { who: "event", text: "Booked · Sat 11:00 · 4 reminders scheduled" },
 ];
@@ -79,9 +79,9 @@ function LiveChat() {
       <div className="relative rounded-[40px] bg-[#0b2447] p-3 shadow-[0_40px_80px_-30px_rgba(4,101,199,0.6)] ring-1 ring-white/10">
         <div className="overflow-hidden rounded-[30px] bg-[#f3f6fa]">
           <div className="flex items-center gap-3 bg-white px-4 pb-3 pt-5 shadow-sm">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[linear-gradient(135deg,#64E7EF,#0465C7)] text-[13px] font-bold text-white">J</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[linear-gradient(135deg,#64E7EF,#0465C7)] text-[13px] font-bold text-white">A</span>
             <div className="min-w-0 flex-1">
-              <div className="text-[14px] font-semibold text-[#0b2447]">Glow Aesthetics</div>
+              <div className="text-[14px] font-semibold text-[#0b2447]">Your business</div>
               <div className="flex items-center gap-1.5 text-[11px] text-[#059669]">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#059669]" /> AI front desk · replies in seconds
               </div>
@@ -207,23 +207,23 @@ function Count({ to, prefix = "", suffix = "" }: { to: number; prefix?: string; 
 const FEED: { tag: string; title: string; sub: string; tone: string }[] = [
   { tag: "AI REPLY", title: "Replied to Sarah in 4 seconds", sub: "Asked what she's hoping for", tone: "bg-[#e7f1fe] text-[#0465C7]" },
   { tag: "BOOKED", title: "Priya booked Thursday 2:30pm", sub: "4 reminders scheduled", tone: "bg-[#d1fae5] text-[#047857]" },
-  { tag: "GUARDRAIL", title: "Swelling after filler: sent to a clinician", sub: "Urgent · team alerted on WhatsApp", tone: "bg-[#fdecea] text-[#b42318]" },
+  { tag: "HANDOVER", title: "Complaint passed to your team", sub: "Urgent · team alerted straight away", tone: "bg-[#fdecea] text-[#b42318]" },
   { tag: "CONFIRMED", title: "Emma replied YES to her reminder", sub: "Stage moved to Confirmed", tone: "bg-[#d1fae5] text-[#047857]" },
   { tag: "VOICE", title: "AI called Lucy, 2m 10s", sub: "Moved her to Saturday", tone: "bg-[#ede9fe] text-[#5b21b6]" },
-  { tag: "REBOOK", title: "Jade is due her top-up", sub: "Reminder sent, booked in 3 minutes", tone: "bg-[#e7f1fe] text-[#0465C7]" },
-  { tag: "REVIEW", title: "New 5-star Google review", sub: "Asked 3 hours after her visit", tone: "bg-[#fef3c7] text-[#92400e]" },
+  { tag: "REBOOK", title: "Jade is due her next visit", sub: "Reminder sent, booked in 3 minutes", tone: "bg-[#e7f1fe] text-[#0465C7]" },
+  { tag: "REVIEW", title: "Review request sent", sub: "3 hours after her appointment", tone: "bg-[#fef3c7] text-[#92400e]" },
   { tag: "WAITLIST", title: "Cancelled slot offered to 3 people", sub: "Filled in 6 minutes", tone: "bg-[#e7f1fe] text-[#0465C7]" },
 ];
 
 const FEATURES: { icon: IconName; title: string; text: string; visual: "scan" | "steps" | "bells" | "wave" | "shield" | "bars" | "dots" | "copy" | "feed" }[] = [
-  { icon: "book", title: "Knowledge from your website", text: "Paste the clinic's site. The AI reads it and learns your treatments, prices and policies. You approve every answer.", visual: "scan" },
+  { icon: "book", title: "Knowledge from your website", text: "Paste your website. The AI reads it and learns your services, prices and policies. You approve every answer.", visual: "scan" },
   { icon: "zap", title: "Journeys that never give up", text: "5 minutes, 30 minutes, 4 hours, next morning, then 21 days. Texts, emails, AI calls and your setters, in order.", visual: "steps" },
   { icon: "calendar", title: "Show-up engine", text: "Reminders 3 days, 48 hours, 24 hours and 2 hours before. Reply YES to confirm. No-shows won back.", visual: "bells" },
   { icon: "mic", title: "AI voice with live transfer", text: "Calls every new lead within 60 seconds, answers missed calls, and passes hot leads to a person live.", visual: "wave" },
-  { icon: "shield", title: "Guardrails built for UK clinics", text: "Complications go straight to a clinician. Under-18s are stopped. No prescription medicine names in marketing.", visual: "shield" },
-  { icon: "chart", title: "Revenue you can prove", text: "Bookings, shows and revenue by channel. Cost per shown consult. A guarantee tracker your clients can see.", visual: "bars" },
-  { icon: "checkCircle", title: "Tested before it goes live", text: "A 50-conversation test lab grades the AI on listening, compliance and booking. It goes live when it passes.", visual: "dots" },
-  { icon: "image", title: "Creative studio", text: "Ads and posts written from your details, checked against UK ad rules, and signed off before they run.", visual: "copy" },
+  { icon: "shield", title: "Guardrails you set", text: "Words that make the AI hand over to a person, topics it never touches, and a log of every time it steps in.", visual: "shield" },
+  { icon: "chart", title: "Revenue you can prove", text: "Bookings, shows and revenue by channel. Cost per booked call. A results page your clients can see.", visual: "bars" },
+  { icon: "checkCircle", title: "Tested before it goes live", text: "A test lab grades the AI on listening, accuracy and booking. It goes live when you're happy.", visual: "dots" },
+  { icon: "image", title: "Creative studio", text: "Ads and posts written from your details, and signed off by you before they run.", visual: "copy" },
   { icon: "inbox", title: "Command centre", text: "Every live conversation in one place. Read along, get a summary, take over and reply with an AI draft.", visual: "feed" },
 ];
 
@@ -270,11 +270,11 @@ function Visual({ kind }: { kind: (typeof FEATURES)[number]["visual"] }) {
     return (
       <div className="flex h-24 flex-col justify-center gap-1.5 rounded-xl bg-white px-3 ring-1 ring-[#e1e9f3] text-[12px]">
         <div className="flex items-center gap-2">
-          <span className="ai-strike relative text-[#7b8aa3]">&quot;Botox from £150&quot;</span>
+          <span className="ai-strike relative text-[#7b8aa3]">&quot;Guaranteed results in 7 days&quot;</span>
           <span className="rounded-full bg-[#fdecea] px-2 py-0.5 text-[10.5px] font-semibold text-[#b42318]">blocked</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[#0b2447]">&quot;Smoother-looking forehead lines&quot;</span>
+          <span className="text-[#0b2447]">&quot;Here&apos;s what clients usually see&quot;</span>
           <span className="rounded-full bg-[#d1fae5] px-2 py-0.5 text-[10.5px] font-semibold text-[#047857]">passes</span>
         </div>
       </div>
@@ -298,9 +298,9 @@ function Visual({ kind }: { kind: (typeof FEATURES)[number]["visual"] }) {
   if (kind === "copy")
     return (
       <div className="h-24 rounded-xl bg-white p-3 ring-1 ring-[#e1e9f3]">
-        <div className="text-[12.5px] font-semibold text-[#0b2447]">Fuller lips that still look like you</div>
-        <div className="mt-1 text-[11px] leading-snug text-[#52627A]">Free 30-minute consultation with our nurse prescriber.</div>
-        <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#d1fae5] px-2 py-0.5 text-[10.5px] font-semibold text-[#047857]">✓ Passes UK ad rules · Approved</div>
+        <div className="text-[12.5px] font-semibold text-[#0b2447]">More booked calls, less chasing</div>
+        <div className="mt-1 text-[11px] leading-snug text-[#52627A]">Book a free 30-minute strategy call this week.</div>
+        <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#d1fae5] px-2 py-0.5 text-[10.5px] font-semibold text-[#047857]">✓ Approved by you</div>
       </div>
     );
   return (
@@ -414,7 +414,7 @@ export function AiShowcase() {
       </section>
 
       {/* Command centre feed */}
-      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#0571D9_0%,#0465C7_45%,#034A92_100%)] py-20 text-white sm:py-28">
+      <section className="relative overflow-hidden bg-[linear-gradient(160deg,#2FA8EB_0%,#0465C7_70%)] py-20 text-white sm:py-28">
         <div className="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:linear-gradient(rgba(255,255,255,.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.6)_1px,transparent_1px)] [background-size:32px_32px]" />
         <div className="relative mx-auto grid max-w-[1200px] items-center gap-14 px-6 sm:px-8 lg:grid-cols-2">
           <div className="rv">
@@ -457,21 +457,21 @@ export function AiShowcase() {
         </div>
       </section>
 
-      {/* Built for UK clinics */}
+      {/* Guardrails */}
       <section className="relative py-20 sm:py-24">
         <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
           <div className="rv grid items-center gap-10 rounded-[28px] border border-[#e1e9f3] bg-[linear-gradient(135deg,#f3f9ff,#ffffff)] p-8 sm:p-12 lg:grid-cols-[1fr_1.1fr]">
             <div>
-              <span className="font-mono text-[11.5px] font-semibold uppercase tracking-[0.14em] text-[#0465C7]">Built for UK clinics</span>
+              <span className="font-mono text-[11.5px] font-semibold uppercase tracking-[0.14em] text-[#0465C7]">Guardrails</span>
               <h2 className="mt-3 text-[34px] font-semibold leading-[1.08] tracking-[-0.04em] sm:text-[44px]">Safe by design, not by luck.</h2>
               <p className="mt-4 text-[17px] leading-relaxed text-[#52627A]">One guardrails engine sits behind every message, call and ad, and logs every time it steps in.</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               {(
                 [
-                  ["warning", "Complications go to a clinician", "Pain, swelling, blanching or vision changes: a safe reply and an urgent alert, no AI guesswork."],
-                  ["shield", "No prescription medicine promotion", "Kept out of every message the clinic starts and every ad, in line with UK rules."],
-                  ["user", "Age gate for injectables", "Under-18s are never booked for injectable treatments."],
+                  ["warning", "Hands over when it should", "Complaints, urgent problems or your own alert words: a safe reply and an instant alert to your team."],
+                  ["shield", "Sticks to what you approved", "It only answers from your knowledge bank and never invents prices or promises."],
+                  ["user", "A person is always one tap away", "Take over any conversation, and the AI steps back until you hand it back."],
                   ["lock", "Consent and opt-outs", "Marketing only to people who opted in. STOP works instantly."],
                 ] as const
               ).map(([ic, t, d], i) => (
