@@ -748,7 +748,7 @@ function Steps() {
             <button type="submit">
               Create my workspace <I n="arrow" s={16} />
             </button>
-            <small>Free to set up. Your workspace starts in test mode, so nothing reaches a real lead until you say so.</small>
+            <small>Free to set up. Your AI only goes live when you switch it on.</small>
           </form>
         </div>
       </div>
@@ -840,8 +840,8 @@ const FAQ: { cat: string; q: string; a: string }[] = [
   { cat: "General", q: "Can an agency run Scalency for its clients?", a: "Yes. Each client gets their own workspace with your logo, colours and menu, and you switch between them from one login." },
   { cat: "AI and automation", q: "How does the AI setter know what to say?", a: "You give it your services, prices, policies and tone, and approve what it's allowed to say. It hands over to a person when a question goes beyond that." },
   { cat: "AI and automation", q: "How does the AI workflow builder work?", a: "You describe what should happen in plain English. It drafts the steps using your templates and settings. Nothing goes live until you have tested and approved it." },
-  { cat: "AI and automation", q: "What is test mode?", a: "While test mode is on, emails and texts meant for leads go to your own test inbox and phone instead, so you can try everything safely." },
-  { cat: "Phone and messages", q: "Can I text leads from a UK number?", a: "Yes. Texts are sent from your own number, with quiet hours set for your time zone, and replies land in your inbox." },
+  { cat: "AI and automation", q: "Can I try the AI before it talks to real leads?", a: "Yes. Chat with it as a lead in the test lab, then switch it on when you're happy with how it answers." },
+  { cat: "Phone and messages", q: "Can I text leads from a local number?", a: "Yes. Texts are sent from your own number, with quiet hours set for your time zone, and replies land in your inbox." },
   { cat: "Phone and messages", q: "Can I make calls from Scalency?", a: "Yes. Pick a business number, call from the browser, and every call is saved on the contact with its recording and notes." },
   { cat: "Phone and messages", q: "What happens if a text fails to send?", a: "The workflow logs it, retries where it can, and can email the lead instead so they still hear from you." },
   { cat: "Data and security", q: "Where is my data stored?", a: "In a secure workspace that only your team can open. Each business only sees its own data, and you own it." },

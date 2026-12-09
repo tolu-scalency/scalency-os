@@ -1887,6 +1887,8 @@ export async function work(db: Db, agentIn: Agent, thread: Thread, mode: Mode, d
 
   // Reply on the channel they used; otherwise text, or email if there's no phone number.
   let channel = (mode.kind === "reply" && lastLead?.channel) || thread.channel || "SMS";
+  // Chat, WhatsApp, Instagram and Messenger: a reply goes back the same way. A follow-up uses text or email.
+  if (SOCIAL[channel] && mode.kind !== "reply") channel = contact.phone ? "SMS" : "Email";
   if (channel === "SMS" && !contact.phone && contact.email) channel = "Email";
   // The follow-up journey: this step may be a different channel, a call task or a setter.
   const step = mode.kind === "followup" ? rules.journey[mode.touch] : undefined;
@@ -2637,7 +2639,11 @@ async function runDue(db: Db, apiKey: string) {
 const appUrl = () => (Deno.env.get("APP_URL") || "https://os.scalency.us").replace(/\/+$/, "");
 
 type ScContact = { id: string; account_id: string; first_name: string | null; last_name: string | null; email: string | null; phone: string | null; source: string | null; custom: Record<string, unknown> | null; created_at: string; email_unsubscribed_at: string | null; sms_unsubscribed_at: string | null };
-type ScMessage = { id: string; direction: "inbound" | "outbound"; channel: "email" | "sms"; subject: string | null; body: string; created_at: string };
+type ScMessage = { id: string; direction: "inbound" | "outbound"; channel: "email" | "sms" | "whatsapp" | "instagram" | "messenger" | "chat"; subject: string | null; body: string; created_at: string };
+
+/** Message channels as the AI setter names them. Chat, WhatsApp, Instagram and Messenger reply on the same channel. */
+const CHANNEL_LABEL: Record<ScMessage["channel"], string> = { email: "Email", sms: "SMS", whatsapp: "WhatsApp", instagram: "Instagram", messenger: "Messenger", chat: "Chat" };
+const SOCIAL: Record<string, ScMessage["channel"]> = { WhatsApp: "whatsapp", Instagram: "instagram", Messenger: "messenger", Chat: "chat" };
 
 /** The conversation so far, from Scalency's messages: the AI's own messages are "ai", anything else the business sent is "auto". */
 export function nativeTurns(rows: ScMessage[], sentIds: string[]): Turn[] {
@@ -2646,7 +2652,7 @@ export function nativeTurns(rows: ScMessage[], sentIds: string[]): Turn[] {
     who: m.direction === "inbound" ? "lead" : mine.has(m.id) ? "ai" : "auto",
     text: m.direction === "inbound" && m.channel === "email" ? emailReplyText(m.body) : m.body,
     at: m.created_at,
-    channel: m.channel === "email" ? "Email" : "SMS",
+    channel: CHANNEL_LABEL[m.channel] ?? "SMS",
     id: m.id,
     subject: m.subject ?? undefined,
   }));
@@ -2738,7 +2744,7 @@ export async function nativeWork(db: Db, agent: Agent, thread: Thread, modeIn: M
   const step = mode.kind === "followup" ? rules.journey[mode.touch] : undefined;
   if (step?.action === "sms" && contact.phone) channel = "SMS";
   if (step?.action === "email" && contact.email) channel = "Email";
-  const blocked = channel === "Email" ? !contact.email || contact.email_unsubscribed_at : !contact.phone || contact.sms_unsubscribed_at;
+  const blocked = SOCIAL[channel] ? Boolean(contact.sms_unsubscribed_at) : channel === "Email" ? !contact.email || contact.email_unsubscribed_at : !contact.phone || contact.sms_unsubscribed_at;
   if (blocked) {
     await update(db, thread, { state: "stopped", next_action: null, next_action_at: null, note: "No way to reach them: no email or phone, or they unsubscribed." });
     await logTurn(db, { agent, thread, role: "event", body: "Stopped: there's no email or phone to use, or they unsubscribed." });
@@ -2834,7 +2840,7 @@ export async function nativeWork(db: Db, agent: Agent, thread: Thread, modeIn: M
     patch.sent_ids = [...(thread.sent_ids ?? []), sent.id].slice(-200);
     patch.channel = channel;
     await logTurn(db, { agent, thread, role: "ai", body: brain.message, channel, test: sent.test });
-    await note(`message.${channel === "Email" ? "email" : "sms"}`, `AI setter: ${brain.message.slice(0, 80)}${sent.test ? " (test mode)" : ""}`);
+    await note(`message.${channel === "Email" ? "email" : SOCIAL[channel] ?? "sms"}`, `AI setter: ${brain.message.slice(0, 80)}${sent.test ? " (test mode)" : ""}`);
   }
 
   patch.state = state;
@@ -2859,6 +2865,22 @@ export async function nativeWork(db: Db, agent: Agent, thread: Thread, modeIn: M
 /** Puts the AI's message in Scalency's outbox: the platform sends it from the workspace's own mailbox
  *  or domain (Settings > Email) or by text. Test mode sends it to the test inbox or phone instead. */
 async function nativeSend(db: Db, agent: Agent, thread: Thread, contact: ScContact, channel: string, text: string, history: Turn[], o: { test: boolean; testEmail: string | null; testPhone: string | null; workspace: string }): Promise<{ id: string; test: boolean } | { error: string }> {
+  // Chat, WhatsApp, Instagram and Messenger: reply to the same person on the same channel. Website chat
+  // is shown to the visitor straight away; the others are sent by the app's delivery step.
+  const social = SOCIAL[channel];
+  if (social) {
+    const { data: last } = await db.from("messages").select("from_address").eq("contact_id", contact.id).eq("channel", social).eq("direction", "inbound").order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const to = (last as { from_address: string | null } | null)?.from_address;
+    if (!to) return { error: `There's no ${channel} conversation to reply to.` };
+    const chat = social === "chat";
+    const { data, error } = await db
+      .from("messages")
+      .insert({ account_id: agent.account_id, contact_id: contact.id, direction: "outbound", channel: social, to_address: to, body: text, status: chat ? "sent" : o.test ? "held_test_mode" : "queued", ...(chat ? { sent_at: new Date().toISOString(), provider: "chat" } : {}) })
+      .select("id")
+      .single();
+    if (error || !data) return { error: `Couldn't save the message (${error?.message ?? "unknown"}).` };
+    return { id: data.id as string, test: !chat && o.test };
+  }
   const email = channel === "Email";
   const to = o.test ? (email ? o.testEmail : o.testPhone) : email ? contact.email : contact.phone;
   if (!to) return { error: o.test ? `Test mode is on but there's no test ${email ? "email" : "phone"} in Settings.` : `This contact has no ${email ? "email" : "phone number"}.` };

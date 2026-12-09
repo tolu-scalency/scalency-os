@@ -2,12 +2,15 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { adminClient } from "./admin";
 import { defaultSender, sendViaDomain, sendViaSmtp, type Sender } from "./senders";
+import { sendMeta, type Social } from "./channels";
 
-// Delivers emails (Resend) and texts (Twilio) that workflows and the inbox have saved.
+// Delivers emails (Resend or the workspace's own mailbox), texts (Twilio, or Telnyx from the workspace's
+// own number) and WhatsApp, Instagram and Messenger replies (Meta) that workflows, the AI and the inbox saved.
 // In test mode the message is already addressed to the workspace's test inbox or phone.
 // Each message is "claimed" first, so running this twice never sends anything twice.
 
-type Pending = { id: string; account_id: string; channel: "email" | "sms"; to_address: string; subject: string | null; body: string; html: string | null; status: string };
+type Pending = { id: string; account_id: string; channel: "email" | "sms" | Social; to_address: string; subject: string | null; body: string; html: string | null; status: string };
+const SOCIAL = new Set(["whatsapp", "instagram", "messenger"]);
 
 /** Scalency's own team (PLATFORM_ADMIN_EMAILS in Netlify, comma separated). Customers never see platform settings. */
 export function isPlatformAdmin(email: string | null | undefined) {
@@ -15,8 +18,16 @@ export function isPlatformAdmin(email: string | null | undefined) {
   return Boolean(email && list.includes(email.toLowerCase()));
 }
 
+function twilioReady() {
+  return Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM);
+}
+/** Texts can also go from the workspace's own Telnyx number (TELNYX_API_KEY and TELNYX_MESSAGING_PROFILE_ID). */
+function telnyxSmsReady() {
+  return Boolean(process.env.TELNYX_API_KEY && process.env.TELNYX_MESSAGING_PROFILE_ID);
+}
+
 export function providersReady() {
-  return { email: Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM), sms: Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM) };
+  return { email: Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM), sms: twilioReady() || telnyxSmsReady() };
 }
 
 function escapeHtml(t: string) {
@@ -79,6 +90,20 @@ async function sendEmail(m: Pending, workspace: string, sender: Sender | null) {
   return { id: data.id ?? null, from, sender: null };
 }
 
+/** A text from the workspace's own Telnyx number (the first one that can text). */
+async function sendSmsTelnyx(admin: ReturnType<typeof adminClient>, m: Pending) {
+  const { data: line } = admin ? await admin.from("phone_numbers").select("number").eq("account_id", m.account_id).eq("status", "active").eq("provider", "telnyx").eq("can_sms", true).order("created_at").limit(1).maybeSingle() : { data: null };
+  if (!line?.number) throw new Error("This workspace has no phone number that can send texts.");
+  const res = await fetch("https://api.telnyx.com/v2/messages", {
+    method: "POST",
+    headers: { authorization: `Bearer ${process.env.TELNYX_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({ from: line.number, to: m.to_address, text: (m.status === "held_test_mode" ? "[TEST] " : "") + m.body, messaging_profile_id: process.env.TELNYX_MESSAGING_PROFILE_ID }),
+  });
+  const data = (await res.json().catch(() => ({}))) as { data?: { id?: string }; errors?: { detail?: string }[] };
+  if (!res.ok) throw new Error(data.errors?.[0]?.detail ?? `Telnyx error ${res.status}`);
+  return { id: data.data?.id ?? null, from: line.number as string };
+}
+
 async function sendSms(m: Pending) {
   const sid = process.env.TWILIO_ACCOUNT_SID!;
   const from = process.env.TWILIO_FROM!; // a Twilio number like +447..., a Messaging Service SID (MG...), or a sender name like Scalency
@@ -100,7 +125,7 @@ export async function deliverPending(supabase: SupabaseClient, accountId?: strin
   const ready = providersReady();
   const admin = adminClient();
   // Email can also go out through a workspace's own mailbox, so it doesn't strictly need Resend.
-  const channels = [(ready.email || admin) && "email", ready.sms && "sms"].filter(Boolean) as string[];
+  const channels = [(ready.email || admin) && "email", ready.sms && "sms", ...(admin ? ["whatsapp", "instagram", "messenger"] : [])].filter(Boolean) as string[];
   if (!channels.length) return 0;
 
   let query = supabase
@@ -129,7 +154,7 @@ export async function deliverPending(supabase: SupabaseClient, accountId?: strin
     if (m.channel === "email" && !sender && !ready.email) continue;
 
     // Claim it so a second run can't send it too.
-    const provider = m.channel === "email" ? (sender?.kind === "smtp" ? "smtp" : "resend") : "twilio";
+    const provider = m.channel === "email" ? (sender?.kind === "smtp" ? "smtp" : "resend") : SOCIAL.has(m.channel) ? "meta" : twilioReady() ? "twilio" : "telnyx";
     const { data: claimed } = await supabase.from("messages").update({ provider }).eq("id", m.id).is("provider", null).select("id");
     if (!claimed?.length) continue;
 
@@ -145,6 +170,12 @@ export async function deliverPending(supabase: SupabaseClient, accountId?: strin
           .update({ sent_at: new Date().toISOString(), provider_message_id: r.id, status: m.status === "queued" ? "sent" : "held_test_mode", from_address: r.from, sender_id: r.sender })
           .eq("id", m.id);
         if (r.sender && admin) await admin.from("email_senders").update({ last_used_at: new Date().toISOString(), last_error: null }).eq("id", r.sender);
+      } else if (SOCIAL.has(m.channel)) {
+        const providerId = await sendMeta(admin!, { account_id: m.account_id, channel: m.channel as Social, to_address: m.to_address, body: m.body, test: m.status === "held_test_mode" });
+        await supabase.from("messages").update({ sent_at: new Date().toISOString(), provider_message_id: providerId, status: m.status === "queued" ? "sent" : "held_test_mode" }).eq("id", m.id);
+      } else if (provider === "telnyx") {
+        const r = await sendSmsTelnyx(admin, m);
+        await supabase.from("messages").update({ sent_at: new Date().toISOString(), provider_message_id: r.id, status: m.status === "queued" ? "sent" : "held_test_mode", from_address: r.from }).eq("id", m.id);
       } else {
         const providerId = await sendSms(m);
         await supabase

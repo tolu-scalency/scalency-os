@@ -211,14 +211,16 @@ const CREATE: { label: string; hint: string; icon: IconName; href: string; perm?
   { label: "Workflow", hint: "An automation", icon: "zap", href: "/workflows", perm: "workflows.manage" },
   { label: "Page or funnel", hint: "A landing page or website", icon: "globe", href: "/funnels", perm: "sites.manage" },
   { label: "Form", hint: "Capture leads", icon: "form", href: "/forms", perm: "sites.manage" },
-  { label: "Import contacts", hint: "From a spreadsheet or another CRM", icon: "upload", href: "/soon/import" },
+  { label: "Import contacts", hint: "From a spreadsheet or another CRM", icon: "upload", href: "/contacts/import" },
 ];
 
 /** AI that does the work for you: each opens the place where the AI builds it. */
 const AI_ACTIONS: { label: string; hint: string; icon: IconName; href: string; perm?: string }[] = [
   { label: "Set up my business", hint: "Pipeline, fields, calendar and starter workflows", icon: "spark", href: "/ai-builder", perm: "settings.manage" },
-  { label: "Build a workflow", hint: "Describe it, the AI builds it", icon: "zap", href: "/ai-builder", perm: "workflows.manage" },
-  { label: "Build a page or form", hint: "Describe it, the AI builds it", icon: "layout", href: "/forms", perm: "sites.manage" },
+  { label: "Build a workflow", hint: "Describe it, the AI builds it", icon: "zap", href: "/ai-builder?do=workflow", perm: "workflows.manage" },
+  { label: "Build a page or form", hint: "Describe it, the AI builds it", icon: "layout", href: "/ai-builder?do=page", perm: "sites.manage" },
+  { label: "Write emails", hint: "One email or a whole sequence", icon: "mail", href: "/ai-builder?do=email" },
+  { label: "Import contacts", hint: "From a spreadsheet or another CRM", icon: "upload", href: "/contacts/import" },
   { label: "Train the AI setter", hint: "Your business, offer and booking rules", icon: "book", href: "/agents", perm: "ai.manage" },
   { label: "Test the AI", hint: "Chat with it as a lead", icon: "inbox", href: "/qa", perm: "ai.manage" },
 ];
@@ -243,8 +245,8 @@ function Rail({ user, pathname, panelOpen, onTogglePanel, onCommand }: { user: S
   }, [pathname]);
 
   return (
-    <nav aria-label="Shortcuts" className="relative flex h-full w-[60px] flex-none flex-col items-center gap-1 border-r border-line bg-[#fafafb] py-3">
-      <Link href="/dashboard" aria-label={`${user.workspace} home`} className="mb-2 inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-[9px] bg-brand text-[14px] font-semibold text-white">
+    <nav aria-label="Shortcuts" className="relative flex h-full w-[60px] flex-none flex-col items-center gap-1 border-r border-[var(--rail-border,var(--color-line))] bg-[var(--rail-bg,#fafafb)] py-3">
+      <Link href="/dashboard" aria-label={`${user.workspace} home`} className="mb-2 inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-[9px] bg-[var(--rail-logo-bg,var(--color-brand))] text-[14px] font-semibold text-[var(--rail-logo-fg,#ffffff)]">
         {user.logo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={user.logo} alt="" className="h-full w-full bg-white object-contain p-1" />
@@ -253,7 +255,7 @@ function Rail({ user, pathname, panelOpen, onTogglePanel, onCommand }: { user: S
         )}
       </Link>
       <RailButton label={panelOpen ? "Hide the menu" : "Show the menu"} icon="panel" onClick={onTogglePanel} />
-      <div className="my-1.5 h-px w-6 bg-line" />
+      <div className="my-1.5 h-px w-6 bg-[var(--rail-line,var(--color-line))]" />
 
       {/* AI first: ask it anything, or have it build something */}
       <RailButton label="Ask AI (Ctrl K)" icon="spark" onClick={onCommand} accent />
@@ -277,7 +279,7 @@ function Rail({ user, pathname, panelOpen, onTogglePanel, onCommand }: { user: S
           </RailMenu>
         )}
       </div>
-      <div className="my-1.5 h-px w-6 bg-line" />
+      <div className="my-1.5 h-px w-6 bg-[var(--rail-line,var(--color-line))]" />
 
       {quick.filter((q) => has(permForPath(q.href))).map((q) => (
         <RailButton key={q.href} label={q.label} icon={q.icon} href={q.href} active={current === q.href} />
@@ -300,11 +302,11 @@ function Rail({ user, pathname, panelOpen, onTogglePanel, onCommand }: { user: S
 }
 
 function RailButton({ label, icon, href, onClick, active = false, accent = false, badge }: { label: string; icon: IconName; href?: string; onClick?: () => void; active?: boolean; accent?: boolean; badge?: "count" | "urgent" }) {
-  const cls = `rail-btn relative inline-flex h-9 w-9 items-center justify-center rounded-[9px] transition-colors ${active ? "bg-white text-navy shadow-[0_0_0_1px_var(--color-line),0_1px_2px_rgba(16,24,40,0.06)]" : accent ? "text-brand hover:bg-[#eef0f3]" : "text-[#667085] hover:bg-[#eef0f3] hover:text-navy"}`;
+  const cls = `rail-btn relative inline-flex h-9 w-9 items-center justify-center rounded-[9px] transition-colors ${active ? "bg-[var(--rail-active,#ffffff)] text-[var(--rail-active-fg,var(--color-brand))] shadow-[0_0_0_1px_var(--rail-active-ring,var(--color-line)),0_1px_2px_rgba(16,24,40,0.06)]" : accent ? "text-[var(--rail-fg,var(--color-brand))] hover:bg-[var(--rail-hover,#eef0f3)]" : "text-[var(--rail-fg-muted,#667085)] hover:bg-[var(--rail-hover,#eef0f3)] hover:text-[var(--rail-fg,#101828)]"}`;
   const inner = (
     <>
       <Icon name={icon} size={18} strokeWidth={1.7} />
-      {badge && <span className={`absolute right-1.5 top-1.5 h-2 w-2 rounded-full ring-2 ring-[#fafafb] ${badge === "urgent" ? "bg-bad" : "bg-brand"}`} />}
+      {badge && <span className={`absolute right-1.5 top-1.5 h-2 w-2 rounded-full ring-2 ring-[var(--rail-bg,#fafafb)] ${badge === "urgent" ? "bg-bad" : "bg-brand"}`} />}
       <span role="tooltip" className="rail-tip">{label}</span>
     </>
   );
@@ -323,9 +325,9 @@ function RailButton({ label, icon, href, onClick, active = false, accent = false
 function RailPhone() {
   const { openDialler, busy } = usePhone();
   return (
-    <button type="button" onClick={() => openDialler()} aria-label="Make a call" className="rail-btn relative inline-flex h-9 w-9 items-center justify-center rounded-[9px] text-[#667085] transition-colors hover:bg-[#eef0f3] hover:text-navy">
+    <button type="button" onClick={() => openDialler()} aria-label="Make a call" className="rail-btn relative inline-flex h-9 w-9 items-center justify-center rounded-[9px] text-[var(--rail-fg-muted,#667085)] transition-colors hover:bg-[var(--rail-hover,#eef0f3)] hover:text-[var(--rail-fg,#101828)]">
       <Icon name="phone" size={18} strokeWidth={1.7} />
-      {busy && <span className="absolute right-1.5 top-1.5 h-2 w-2 animate-pulse rounded-full bg-[#12a37f] ring-2 ring-[#fafafb]" />}
+      {busy && <span className="absolute right-1.5 top-1.5 h-2 w-2 animate-pulse rounded-full bg-[#12a37f] ring-2 ring-[var(--rail-bg,#fafafb)]" />}
       <span role="tooltip" className="rail-tip">Make a call</span>
     </button>
   );
@@ -555,7 +557,7 @@ function WorkspaceSwitcher({ user }: { user: ShellUser }) {
   return (
     <div className="relative">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} title={user.workspace} className="flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors hover:bg-surface">
-        <span className="relative inline-flex h-8 w-8 flex-none items-center justify-center overflow-hidden rounded-lg bg-brand text-[13px] font-semibold text-white">
+        <span className="relative inline-flex h-8 w-8 flex-none items-center justify-center overflow-hidden rounded-lg bg-brand text-[13px] font-semibold text-[var(--color-on-brand,#ffffff)]">
           {user.logo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={user.logo} alt="" className="h-full w-full bg-white object-contain p-0.5" />

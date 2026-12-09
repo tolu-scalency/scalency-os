@@ -115,6 +115,13 @@ export default async function WorkflowsPage() {
       <PageHeader
         title="Workflows"
         subtitle="Follow-ups that run themselves. Every step is logged."
+        actions={
+          can(ws, "workflows.manage") ? (
+            <Link href="/ai-builder?do=workflow" className="btn-ghost inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium">
+              <Icon name="spark" size={14} className="text-brand" /> Build with AI
+            </Link>
+          ) : undefined
+        }
       />
 
       {ws.account.testMode && isPlatformAdmin(ws.userEmail) && (

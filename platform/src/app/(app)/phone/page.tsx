@@ -20,6 +20,9 @@ const FILTERS: [Filter, string][] = [
 
 type Row = {
   id: string;
+  transcript?: string | null;
+  score?: number | null;
+  tips?: string[];
   direction: "inbound" | "outbound";
   ai: boolean;
   number: string;
@@ -62,7 +65,7 @@ export default async function PhonePage({ searchParams }: { searchParams: Promis
 
   let q = supabase
     .from("calls")
-    .select("id, direction, kind, from_number, to_number, contact_id, status, outcome, notes, duration_seconds, started_at, user_id, recording_path, summary, provider, test_call")
+    .select("id, direction, kind, from_number, to_number, contact_id, status, outcome, notes, duration_seconds, started_at, user_id, recording_path, summary, provider, test_call, transcript, ai_score, ai_tips")
     .eq("account_id", ws.account.id)
     .order("started_at", { ascending: false })
     .limit(150);
@@ -95,6 +98,9 @@ export default async function PhonePage({ searchParams }: { searchParams: Promis
       by: c.user_id ? (names[c.user_id as string] ?? "Teammate") : null,
       recording: c.recording_path ? `/api/phone/recordings/${c.id}` : null,
       summary: (c.summary as string) ?? null,
+      transcript: (c.transcript as string) ?? null,
+      score: (c.ai_score as number) ?? null,
+      tips: Array.isArray(c.ai_tips) ? (c.ai_tips as string[]) : [],
       practice: c.provider === "practice",
       test: Boolean(c.test_call),
     })),
@@ -146,7 +152,7 @@ export default async function PhonePage({ searchParams }: { searchParams: Promis
 
   return (
     <Page>
-      <PageHeader title="Phone" subtitle="Call leads from your browser. Every call is saved on the contact with its recording." />
+      <PageHeader title="Phone" subtitle="Call leads from your browser. Every call is saved on the contact with its recording, transcript and an AI review." />
       <PhoneTabs />
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px] [&>*]:min-w-0">
         <div className="flex flex-col gap-4">
@@ -208,6 +214,7 @@ export default async function PhonePage({ searchParams }: { searchParams: Promis
                             {r.practice && <span className="rounded-full bg-warn-bg px-2 py-0.5 text-[10.5px] font-semibold text-warn">Practice</span>}
                             {r.test && <span className="rounded-full bg-surface px-2 py-0.5 text-[10.5px] font-semibold text-muted">Test</span>}
                             {r.outcome && <span className="rounded-full bg-chip px-2 py-0.5 text-[10.5px] font-semibold text-brand">{OUTCOME[r.outcome] ?? r.outcome}</span>}
+                            {typeof r.score === "number" && <span title="AI call score" className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${r.score >= 75 ? "bg-ok-bg text-ok" : r.score >= 50 ? "bg-warn-bg text-warn" : "bg-bad-bg text-bad"}`}>Score {r.score}</span>}
                           </p>
                           <p className="truncate text-[12.5px] text-muted">
                             {r.direction === "inbound" ? (missed ? "Missed call" : "Incoming") : missed ? "Not answered" : "Outgoing"}
@@ -223,10 +230,26 @@ export default async function PhonePage({ searchParams }: { searchParams: Promis
                           </Link>
                         )}
                       </div>
-                      {(r.recording || r.notes || r.summary) && (
+                      {(r.recording || r.notes || r.summary || r.transcript) && (
                         <div className="flex flex-col gap-2 pl-12">
                           {r.recording && <audio controls preload="none" src={r.recording} className="h-9 w-full max-w-[420px]" />}
                           {r.summary && <p className="text-[12.5px] text-muted">{r.summary}</p>}
+                          {r.tips && r.tips.length > 0 && (
+                            <div className="rounded-lg border border-line px-3 py-2">
+                              <p className="text-[11.5px] font-medium text-faint">Do better next time</p>
+                              <ul className="mt-1 list-disc pl-4 text-[12.5px] text-navy">
+                                {r.tips.map((t) => (
+                                  <li key={t}>{t}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                          {r.transcript && (
+                            <details className="text-[12.5px]">
+                              <summary className="cursor-pointer font-medium text-brand">Transcript</summary>
+                              <p className="mt-1.5 max-h-60 overflow-y-auto whitespace-pre-wrap rounded-lg bg-surface px-3 py-2 text-muted">{r.transcript}</p>
+                            </details>
+                          )}
                           {r.notes && <p className="whitespace-pre-wrap rounded-lg bg-surface px-3 py-2 text-[12.5px]">{r.notes}</p>}
                         </div>
                       )}
