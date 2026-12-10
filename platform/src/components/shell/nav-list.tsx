@@ -139,7 +139,7 @@ function Star({ on, onClick }: { on: boolean; onClick: () => void }) {
   );
 }
 
-/** A group's pages, joined to it by curved 2px lines in the workspace colour. */
+/** A group's pages, joined to it by thin curved lines in a tint of the workspace colour. */
 function Tree({ pathname, links, isFav, onFav }: { pathname: string; links: NavLink[]; isFav: (href: string) => boolean; onFav: (l: Fav) => void }) {
   const on = activeLink(pathname, links);
   return (

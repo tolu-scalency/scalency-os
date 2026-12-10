@@ -336,30 +336,33 @@ button:not(:disabled), [role="button"], [role="tab"], summary, select, label:has
 }
 button:disabled { cursor: not-allowed; }
 
-/* Menu tree: 2px curved lines in the workspace colour, joining each page to its area. The page
-   you're on gets a full-strength line, so the tree always matches the brand. */
-.tree-item { --tree: color-mix(in srgb, var(--color-brand) 42%, #e4e7ec); }
+/* Menu tree: thin curved lines in a light tint of the workspace colour, joining each page to its area.
+   One colour for every branch (the page you're on is shown by its highlighted row instead).
+   Every line is a border, so the straight parts and the curves are drawn the same way and look the
+   same thickness on every screen. The straight line runs down through the items; each item adds only
+   the short curve to its row (the last item draws its own straight part). */
+.tree-item { --tree: color-mix(in srgb, var(--color-brand) 32%, #e4e7ec); --tree-w: 1.5px; }
 .tree-item::before {
   content: "";
   position: absolute;
   left: -15px;
-  top: 0;
+  top: 8px;
   width: 12px;
-  height: 17px;
-  border-left: 2px solid var(--tree);
-  border-bottom: 2px solid var(--tree);
+  height: 9px;
+  border-left: var(--tree-w) solid var(--tree);
+  border-bottom: var(--tree-w) solid var(--tree);
   border-bottom-left-radius: 8px;
 }
+.tree-item.is-last::before { top: 0; height: 17px; }
 .tree-item:not(.is-last)::after {
   content: "";
   position: absolute;
   left: -15px;
   top: 0;
   bottom: -1px;
-  width: 2px;
-  background: var(--tree);
+  width: 0;
+  border-left: var(--tree-w) solid var(--tree);
 }
-.tree-item.is-here::before { border-color: var(--color-brand); }
 
 /* Labels for the icon rail, shown beside the icon on hover or keyboard focus. */
 .rail-tip {

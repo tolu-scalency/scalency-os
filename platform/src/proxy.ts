@@ -7,7 +7,7 @@ import { PASS_COOKIE, loginCodesOn, needsCode, passValid, sessionStart } from "@
 // This is a quick first check only: every data read is also protected by row-level security in the database.
 
 // Pages anyone can open. "/" is the public homepage.
-const PUBLIC_PATHS = ["/login", "/signup", "/pricing", "/features", "/api/site", "/auth", "/invite", "/f", "/p", "/d", "/api/cron", "/api/hooks", "/api/inbound", "/api/forms", "/book", "/booking", "/api/book", "/widget", "/webchat", "/api/webchat", "/uk"];
+const PUBLIC_PATHS = ["/login", "/signup", "/pricing", "/features", "/api/site", "/auth", "/invite", "/f", "/p", "/d", "/api/cron", "/api/hooks", "/api/inbound", "/api/forms", "/book", "/booking", "/api/book", "/widget", "/webchat", "/api/webchat", "/uk", "/go"];
 
 // Optional separate address for public forms, e.g. https://forms.scalency.us (NEXT_PUBLIC_FORMS_URL in Netlify).
 // On that address only forms work; anything else goes to the app's own address.
@@ -73,7 +73,7 @@ export async function proxy(request: NextRequest) {
   }
   // Public forms, booking pages and the website chat never need a login session.
   // Skipping the session check keeps them fast and means a sign-in problem can't break them.
-  if (p0.startsWith("/f/") || p0.startsWith("/p/") || p0.startsWith("/d/") || p0.startsWith("/api/forms/") || p0.startsWith("/book/") || p0.startsWith("/booking/") || p0.startsWith("/api/book/") || p0.startsWith("/widget/") || p0.startsWith("/webchat/") || p0.startsWith("/api/webchat/")) return NextResponse.next({ request });
+  if (p0.startsWith("/f/") || p0.startsWith("/p/") || p0.startsWith("/d/") || p0.startsWith("/api/forms/") || p0.startsWith("/book/") || p0.startsWith("/booking/") || p0.startsWith("/api/book/") || p0.startsWith("/widget/") || p0.startsWith("/webchat/") || p0.startsWith("/api/webchat/") || p0.startsWith("/go/")) return NextResponse.next({ request });
 
   let response = NextResponse.next({ request });
 
