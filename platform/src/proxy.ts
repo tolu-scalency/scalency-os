@@ -7,7 +7,7 @@ import { PASS_COOKIE, loginCodesOn, needsCode, passValid, sessionStart } from "@
 // This is a quick first check only: every data read is also protected by row-level security in the database.
 
 // Pages anyone can open. "/" is the public homepage.
-const PUBLIC_PATHS = ["/login", "/signup", "/pricing", "/features", "/api/site", "/auth", "/invite", "/f", "/p", "/d", "/api/cron", "/api/hooks", "/api/inbound", "/api/forms", "/book", "/booking", "/api/book", "/widget", "/webchat", "/api/webchat"];
+const PUBLIC_PATHS = ["/login", "/signup", "/pricing", "/features", "/api/site", "/auth", "/invite", "/f", "/p", "/d", "/api/cron", "/api/hooks", "/api/inbound", "/api/forms", "/book", "/booking", "/api/book", "/widget", "/webchat", "/api/webchat", "/uk"];
 
 // Optional separate address for public forms, e.g. https://forms.scalency.us (NEXT_PUBLIC_FORMS_URL in Netlify).
 // On that address only forms work; anything else goes to the app's own address.
@@ -41,8 +41,23 @@ function isAppHost(host: string) {
   );
 }
 
+/** scalency.co.uk: the UK site for booking free audit calls. The app itself stays on os.scalency.us. */
+const UK_HOSTS = (process.env.UK_SITE_HOSTS ?? "scalency.co.uk,www.scalency.co.uk").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+
 export async function proxy(request: NextRequest) {
   const p0 = request.nextUrl.pathname;
+  const ukHost = (request.headers.get("host") ?? "").toLowerCase().replace(/:\d+$/, "");
+  if (UK_HOSTS.includes(ukHost)) {
+    // The homepage is /uk; its files, images and the audit form work as normal; anything else
+    // (log in, sign up, booking pages) goes to the app.
+    if (p0 === "/") {
+      const to = request.nextUrl.clone();
+      to.pathname = "/uk";
+      return NextResponse.rewrite(to);
+    }
+    if (p0 === "/uk" || p0.startsWith("/_next/") || p0.startsWith("/api/site/") || p0.startsWith("/brand/") || /\.[a-z0-9]{2,5}$/i.test(p0)) return NextResponse.next({ request });
+    return NextResponse.redirect(new URL(p0 + request.nextUrl.search, APP_URL));
+  }
   // A client's own domain: show their site. Forms still load from /f/ on the same domain.
   const host = request.headers.get("host") ?? request.nextUrl.host;
   if (host && !isAppHost(host)) {

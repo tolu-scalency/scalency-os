@@ -317,7 +317,8 @@ function Visual({ kind }: { kind: (typeof FEATURES)[number]["visual"] }) {
   );
 }
 
-export function AiShowcase() {
+/** The AI front desk sections. `cta` changes the main button (the UK site sends it to the audit booking). */
+export function AiShowcase({ cta = { href: "/signup", label: "Switch on your AI front desk" } }: { cta?: { href: string; label: string } } = {}) {
   return (
     <div className="overflow-x-clip bg-white font-sans text-[#0b2447]">
       {/* The AI front desk */}
@@ -350,8 +351,8 @@ export function AiShowcase() {
               ))}
             </ul>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="/signup" className="inline-flex min-h-[52px] items-center gap-2 rounded-[13px] bg-[linear-gradient(180deg,#2B93EE,#0465C7)] px-6 text-[15px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,.3),0_12px_30px_-10px_rgba(4,101,199,.75)]">
-                Switch on your AI front desk <Icon name="arrowRight" size={15} />
+              <a href={cta.href} className="inline-flex min-h-[52px] items-center gap-2 rounded-[13px] bg-[linear-gradient(180deg,#2B93EE,#0465C7)] px-6 text-[15px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,.3),0_12px_30px_-10px_rgba(4,101,199,.75)]">
+                {cta.label} <Icon name="arrowRight" size={15} />
               </a>
               <a href="#ai-features" className="inline-flex min-h-[52px] items-center rounded-[13px] border border-[#d3dfec] bg-white px-6 text-[15px] font-medium">
                 See everything it does
