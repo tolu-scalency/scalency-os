@@ -9,7 +9,7 @@ import { sendMeta, type Social } from "./channels";
 // In test mode the message is already addressed to the workspace's test inbox or phone.
 // Each message is "claimed" first, so running this twice never sends anything twice.
 
-type Pending = { id: string; account_id: string; channel: "email" | "sms" | Social; to_address: string; subject: string | null; body: string; html: string | null; status: string };
+type Pending = { id: string; account_id: string; channel: "email" | "sms" | Social; to_address: string; subject: string | null; body: string; html: string | null; status: string; sender_id: string | null };
 const SOCIAL = new Set(["whatsapp", "instagram", "messenger"]);
 
 /** Scalency's own team (PLATFORM_ADMIN_EMAILS in Netlify, comma separated). Customers never see platform settings. */
@@ -130,7 +130,7 @@ export async function deliverPending(supabase: SupabaseClient, accountId?: strin
 
   let query = supabase
     .from("messages")
-    .select("id, account_id, channel, to_address, subject, body, html, status")
+    .select("id, account_id, channel, to_address, subject, body, html, status, sender_id")
     .in("status", ["queued", "held_test_mode"])
     .is("sent_at", null)
     .is("provider", null)
@@ -149,7 +149,15 @@ export async function deliverPending(supabase: SupabaseClient, accountId?: strin
     if (m.channel === "email" && !senders.has(m.account_id)) {
       senders.set(m.account_id, admin ? await defaultSender(admin, m.account_id).catch(() => null) : null);
     }
-    const sender = m.channel === "email" ? (senders.get(m.account_id) ?? null) : null;
+    // Cold email picks its mailbox in advance (rotation); everything else uses the workspace default.
+    let sender = m.channel === "email" ? (senders.get(m.account_id) ?? null) : null;
+    if (m.channel === "email" && m.sender_id && admin) {
+      if (!senders.has(`id:${m.sender_id}`)) {
+        const { data: own } = await admin.from("email_senders").select("*").eq("id", m.sender_id).eq("account_id", m.account_id).eq("status", "verified").maybeSingle();
+        senders.set(`id:${m.sender_id}`, (own as Sender | null) ?? null);
+      }
+      sender = senders.get(`id:${m.sender_id}`) ?? sender;
+    }
     // No own sender and Scalency's address isn't set up: leave it waiting.
     if (m.channel === "email" && !sender && !ready.email) continue;
 

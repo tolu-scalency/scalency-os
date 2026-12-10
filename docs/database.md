@@ -382,6 +382,40 @@ Telnyx is the phone line behind the scenes; customers only see Scalency.
 - `contact_handles`: how a contact is known on WhatsApp, Instagram, Messenger or website chat, so replies reach the right person. Server only.
 - `calls.ai_score` (0 to 100), `calls.ai_tips` (up to 3 tips) and `calls.transcript_status` sit next to the existing `transcript` and `summary`. `append_call_transcript(call, line)` adds live transcript lines (service role only).
 
+## Payments, proposals, onboarding, outbound and marketing (20261220090000_package_b.sql, SQL-32)
+
+Every table has `account_id` and row-level security by permission: payments tables need `payments.manage`, proposals and onboarding need `deals.edit`, outbound and marketing need `marketing.manage`, and blog posts need `sites.manage`. Public pages under `/go/...` read through the server only (secret key), never from the browser.
+
+Payments
+- `payment_settings`: one row per workspace: business name, address, VAT number, bank details, currency, invoice prefix and next number, `tag_on_paid`, `remind_overdue`. `stripe_key_sealed` is the workspace's own Stripe secret key, sealed (AES-GCM); the browser can't read or write it (column grants). `stripe_ready` says it's connected.
+- `products`: services and prices (`price_pence`, `interval` one_off, month or year).
+- `invoices`: `number` (from `next_invoice_number(account)`), `items` (name, qty, price_pence), `total_pence`, `status` draft, sent, paid or void, `due_on`, `public_key` for `/go/invoice/<key>`. `recurring` (month or year) with `next_issue_on`: the clock copies it into a new invoice and emails it. `stripe_session_id` is the open card payment.
+- `payment_links`: a fixed amount anyone can pay at `/go/pay/<key>`; `tag_on_pay` tags payers.
+- `payments`: every payment (Stripe, bank, cash, other) and refund. Amounts can't be edited from the browser; refunds go through the server.
+
+Sales
+- `proposals`: intro, `sections` (heading, body), `items`, `terms`, `valid_until`, `public_key` for `/go/proposal/<key>`. Status draft, sent, viewed, accepted or declined. Accepting records `signer_name`, `signed_at` and `signer_ip`, tags the contact (`tag_on_accept`), adds a task and, with `make_invoice`, creates and emails the first invoice (`invoice_id`).
+- `onboarding_templates` (`steps`: title, kind task, question or link, help, url) and `onboardings` (a copy of the steps with answers and done flags, `public_key` for `/go/start/<key>`). Finishing tags the contact "Onboarding complete".
+
+Outbound
+- `lead_searches`: each search (niche, area, source google or companies_house, how many found).
+- `outbound_leads`: businesses found or added by hand: company, website, phone, email, address, rating, company number, `score` (0 to 100), `research` (summary, issues, angle, decision maker), `research_queued` (the clock researches a few each minute), `status` new, researched, in_sequence, replied, interested, booked or not_fit, and `contact_id` once they're in a sequence.
+- `outbound_sequences`: up to 6 email `steps` (delay_days, subject, body), `offer`, `personalise` (AI rewrites each email), optional `video_link_id`, `tag_on_interested`.
+- `outbound_enrolments`: one per lead per sequence: current `step`, `next_send_at`, `sender_id` (the mailbox it goes from), `status` active, replied, finished, stopped or failed, and the AI's `reply_kind` and `reply_summary`.
+- `outbound_on_reply()` (trigger on `messages`): an inbound message from the contact stops their active sequences straight away.
+- `mailbox_limits`: per sending mailbox (`email_senders`): `outbound` on or off, `daily_limit`, `warmup` (5 a day, then 3 more each day).
+- `messages.sender_id` can be set before sending, so a cold email leaves from the chosen mailbox (`deliverPending` respects it).
+- `video_links` and `video_views`: a page at `/go/watch/<key>?c=<contact>` for a Loom or YouTube video; a view tags the contact (`tag_on_view`).
+- `upwork_jobs`: pasted jobs with an AI `score`, `fit_notes`, draft `proposal` and status.
+
+Marketing
+- `broadcasts` and `broadcast_recipients`: email and text campaigns. `audience` is everyone or contacts with tags, minus excluded tags; test contacts and unsubscribed people are left out. The clock queues 150 a minute; texts only between 8am and 9pm UK time. Marketing emails get an unsubscribe link (`/go/unsubscribe/<token>`); texts get "Reply STOP".
+- `social_posts`: `networks` (facebook, instagram, linkedin, tiktok, google), `body`, `image_url`, `scheduled_at`, `status`, `results`. Facebook and Instagram post through the workspace's Meta connection; the others become a task.
+- `link_pages`: link in bio at `/go/links/<workspace>/<slug>`, with `views` and clicks counted per link.
+- `quizzes` and `quiz_responses`: questions with answers worth points (and optional tags), results by score, `tag_on_complete`; public at `/go/quiz/<workspace>/<slug>`.
+- `webinars` and `webinar_registrants`: sign-up page at `/go/event/<workspace>/<slug>`, confirmation, day-before and hour-before reminders, and the replay email.
+- `blog_posts`: posts and location pages (`kind`), markdown `body`, `seo_title`, `meta_description`, draft or published; public at `/go/blog/<workspace>`.
+
 ## Not in this version yet
 
-Team notifications settings (Slack), payments and the inbox screens. They'll be added as new migrations when we build those parts.
+Team notifications settings (Slack) and the client portal. They'll be added as new migrations when we build those parts.
